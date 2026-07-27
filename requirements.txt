@@ -1,3 +1,6 @@
 numpy>=1.26
 pandas>=2.0
 scipy>=1.11
+# Opcional (Fase 5, narrativa por LLM): instala con  pip install anthropic
+# Sin este paquete la herramienta usa el narrador determinista por plantillas.
+# anthropic>=0.40
