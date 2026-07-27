@@ -1,0 +1,157 @@
+"""Carga de la cartera y de las series de precios. Contrato de datos (spec v2 4bis).
+
+La moneda base es una decision explicita del usuario, no un supuesto oculto:
+- Para los pesos: los montos en otra moneda se convierten a la base con un tipo de
+  cambio spot antes de calcular participaciones.
+- Para los retornos: los precios en otra moneda se convierten a la base con la
+  serie FX alineada por fecha, ANTES de calcular retornos.
+
+Nada se rellena por interpolacion silenciosa. Los dias no comunes entre calendarios
+se descartan de forma explicita y se reportan.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+
+class DatosInsuficientes(Exception):
+    """Se levanta cuando faltan datos para cumplir el contrato (no se inventa nada)."""
+
+
+@dataclass(frozen=True)
+class Posicion:
+    instrumento: str
+    monto: float          # en la moneda original de la posicion
+    moneda: str           # ISO, p. ej. "CLP", "USD"
+
+
+@dataclass(frozen=True)
+class Cartera:
+    posiciones: tuple[Posicion, ...]
+    moneda_base: str
+
+    @property
+    def instrumentos(self) -> list[str]:
+        return [p.instrumento for p in self.posiciones]
+
+    def montos_en_base(self, fx_spot: dict[str, float] | None = None) -> pd.Series:
+        """Monto de cada posicion convertido a la moneda base.
+
+        fx_spot: unidades de moneda base por 1 unidad de la moneda de la posicion,
+        p. ej. {"USD": 950.0} si la base es CLP y 1 USD = 950 CLP. La base siempre
+        vale 1. Si una moneda distinta de la base no tiene tipo de cambio, es un
+        error explicito: no se asume paridad.
+        """
+        fx_spot = dict(fx_spot or {})
+        fx_spot.setdefault(self.moneda_base, 1.0)
+        valores = {}
+        for p in self.posiciones:
+            if p.moneda not in fx_spot:
+                raise DatosInsuficientes(
+                    f"Falta tipo de cambio spot {p.moneda}->{self.moneda_base} "
+                    f"para '{p.instrumento}'. No se asume paridad."
+                )
+            valores[p.instrumento] = p.monto * fx_spot[p.moneda]
+        return pd.Series(valores, dtype=float)
+
+    def pesos(self, fx_spot: dict[str, float] | None = None) -> pd.Series:
+        """Participacion de cada instrumento (suma 1), calculada en moneda base."""
+        montos = self.montos_en_base(fx_spot)
+        total = montos.sum()
+        if total <= 0:
+            raise DatosInsuficientes("El valor total de la cartera no es positivo.")
+        return montos / total
+
+
+def cargar_cartera(ruta_csv: str, moneda_base: str) -> Cartera:
+    """Lee una cartera desde CSV.
+
+    Columnas requeridas: instrumento, monto. Columna opcional: moneda
+    (si falta, se asume la moneda base para todas las posiciones y se documenta
+    que no hubo conversion). Filas con monto no positivo se rechazan.
+    """
+    df = pd.read_csv(ruta_csv)
+    df.columns = [c.strip().lower() for c in df.columns]
+    faltantes = {"instrumento", "monto"} - set(df.columns)
+    if faltantes:
+        raise DatosInsuficientes(
+            f"El CSV de cartera debe tener columnas {sorted(faltantes)} (min: instrumento, monto)."
+        )
+    if "moneda" not in df.columns:
+        df["moneda"] = moneda_base
+
+    df["instrumento"] = df["instrumento"].astype(str).str.strip()
+    df["moneda"] = df["moneda"].astype(str).str.strip().str.upper()
+    df["monto"] = pd.to_numeric(df["monto"], errors="coerce")
+
+    if df["monto"].isna().any():
+        malas = df.loc[df["monto"].isna(), "instrumento"].tolist()
+        raise DatosInsuficientes(f"Montos no numericos en: {malas}")
+    if (df["monto"] <= 0).any():
+        malas = df.loc[df["monto"] <= 0, "instrumento"].tolist()
+        raise DatosInsuficientes(f"Montos no positivos en: {malas}")
+    if df["instrumento"].duplicated().any():
+        dups = df.loc[df["instrumento"].duplicated(), "instrumento"].tolist()
+        raise DatosInsuficientes(f"Instrumentos duplicados: {dups}")
+
+    posiciones = tuple(
+        Posicion(r.instrumento, float(r.monto), r.moneda) for r in df.itertuples()
+    )
+    return Cartera(posiciones=posiciones, moneda_base=moneda_base.strip().upper())
+
+
+@dataclass(frozen=True)
+class Retornos:
+    """Retornos diarios en moneda base, ya alineados por fechas comunes."""
+
+    df: pd.DataFrame            # columnas = instrumentos, index = fechas
+    n_obs: int
+    fechas_descartadas: int     # dias descartados por no ser comunes a todos
+
+    @property
+    def instrumentos(self) -> list[str]:
+        return list(self.df.columns)
+
+
+def cargar_retornos_desde_precios(
+    ruta_csv: str,
+    instrumentos: list[str],
+) -> Retornos:
+    """Lee un CSV de precios (fecha + una columna por instrumento) y calcula
+    retornos diarios simples, usando solo fechas comunes a todos los instrumentos.
+
+    Supuesto de Fase 1: los precios ya vienen expresados en la moneda base. La
+    conversion FX de las series (spec 4bis / dimension 7) se activa en Fase 3;
+    aqui se documenta el supuesto en vez de esconderlo.
+    """
+    df = pd.read_csv(ruta_csv)
+    df.columns = [c.strip() for c in df.columns]
+    col_fecha = df.columns[0]
+    df[col_fecha] = pd.to_datetime(df[col_fecha], errors="coerce")
+    if df[col_fecha].isna().any():
+        raise DatosInsuficientes("Hay fechas no parseables en el CSV de precios.")
+    df = df.set_index(col_fecha).sort_index()
+
+    faltan = [i for i in instrumentos if i not in df.columns]
+    if faltan:
+        raise DatosInsuficientes(
+            f"El CSV de precios no tiene columnas para: {faltan}. "
+            "Estas dimensiones se marcaran como 'sin dato' en el informe."
+        )
+
+    precios = df[instrumentos].apply(pd.to_numeric, errors="coerce")
+    filas_totales = len(precios)
+    # Solo fechas con precio para TODOS los instrumentos. No se interpola.
+    precios_comunes = precios.dropna(how="any")
+    descartadas = filas_totales - len(precios_comunes)
+
+    retornos = precios_comunes.pct_change().dropna(how="any")
+    return Retornos(
+        df=retornos,
+        n_obs=len(retornos),
+        fechas_descartadas=int(descartadas),
+    )
