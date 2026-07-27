@@ -35,13 +35,23 @@ Implementadas las siete dimensiones del radar:
    con series FX, cuánto de la varianza viene del tipo de cambio). *Nuevo en la v2:
    para el usuario chileno el dólar suele ser un factor de riesgo dominante.*
 
-### Informe visual (HTML)
+### Informe visual (HTML) — Fase 4
 
-Con `--html salida.html` se genera un panel autocontenido (tema oscuro, radar de 7
-ejes en SVG, tarjetas por dimensión y detalle cuantitativo). **Adopta la estética de
-un panel quant moderno pero no su funcionalidad advice-y:** no hay optimizador, ni
-"portafolio óptimo", ni botón de rebalanceo, ni modelos de ML, ni datos en vivo —
-eso contradiría los principios innegociables (diagnostica, no recomienda).
+Con `--html salida.html` se genera un panel autocontenido (tema oscuro, sin librerías
+de red) con:
+
+- **Radar de 7 ejes** en SVG y una tarjeta por dimensión.
+- **Monte Carlo · trayectorias a ~1 año**: abanico de dispersión por bootstrap,
+  **centrado en 0% de rentabilidad** para mostrar solo el riesgo del camino (no una
+  predicción de retorno) — el mensaje es el ancho, no el centro.
+- **Distribución de retornos** con VaR/CVaR marcados y una normal de referencia
+  (para ver las colas gruesas de un vistazo).
+- **Matriz de correlación** (heatmap), **curva de patrimonio** y **drawdown bajo el agua**.
+
+**Adopta la estética de un panel quant moderno pero no su funcionalidad advice-y:**
+no hay optimizador, ni "portafolio óptimo", ni botón de rebalanceo, ni modelos de ML,
+ni datos en vivo — eso contradiría los principios innegociables (diagnostica, no
+recomienda). Todos los gráficos son deterministas y llevan el aviso legal.
 
 Principios que ya viven en el código:
 
@@ -123,8 +133,9 @@ python -m pytest tests/ -q
 - **Fase 1:** entrada + Concentración + Diversificación real. ✅
 - **Fase 2:** riesgo de cola y de secuencia (VaR/CVaR, Monte Carlo, drawdowns). ✅
 - **Fase 3 (esta):** shocks, factores y **riesgo cambiario** (7.º eje). ✅
-- **Fase 4 (adelantada en parte):** informe visual HTML (radar de 7 ejes). ✅ La
-  narrativa por LLM queda para la Fase 5.
+- **Fase 4 (esta):** informe visual HTML — radar de 7 ejes + Monte Carlo, distribución
+  con VaR/CVaR, heatmap de correlación, curva de patrimonio y drawdown. ✅ La narrativa
+  por LLM queda para la Fase 5.
 - Fase 5 (v2): capa de redacción con LLM (sin cálculo).
 - Fase 6 (v2): "El Laboratorio" (optimización educativa), tras revisión legal.
 

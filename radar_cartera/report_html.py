@@ -14,6 +14,9 @@ from __future__ import annotations
 import html
 import math
 
+import numpy as np
+
+from radar_cartera import charts
 from radar_cartera.disclaimer import AVISO_CORTO, AVISO_LARGO
 
 COLOR_BANDA = {
@@ -186,10 +189,61 @@ def _ejes(dims: dict) -> list[dict]:
     return ejes
 
 
-def informe_html(moneda_base: str, **dims) -> str:
+def _grafico_card(titulo: str, svg: str, nota: str = "") -> str:
+    nota_html = f'<p class="det-note">{_c(nota)}</p>' if nota else ""
+    return f'<div class="detbox"><h3>{_c(titulo)}</h3>{svg}{nota_html}</div>'
+
+
+def _panel_graficos(series: dict | None, dims: dict) -> str:
+    if not series:
+        return ""
+    r = series.get("retorno")
+    corr = series.get("corr")
+    etiquetas = series.get("etiquetas")
+    proy = series.get("proyeccion")
+    tail = dims.get("tail")
+    bloques: list[str] = []
+
+    # Monte Carlo destacado (a lo ancho): el grafico que engancha.
+    if proy is not None and proy.confianza is not None and proy.confianza.calculable:
+        nota = ("Simulación educativa por bootstrap de tu historia, centrada en 0% de "
+                "rentabilidad para aislar el RIESGO de dispersión — NO es una predicción "
+                "de retorno. El mensaje es el ANCHO del abanico: solo por el camino, a un "
+                f"año el capital podría quedar entre {proy.terminal_p5:.2f}x (p5) y "
+                f"{proy.terminal_p95:.2f}x (p95) aun sin ganancia ni pérdida esperada.")
+        bloques.append(
+            f'<div class="detbox wide"><h3>Monte Carlo · trayectorias a ~1 año</h3>'
+            f'{charts.fan_montecarlo(proy)}<p class="det-note">{_c(nota)}</p></div>'
+        )
+
+    if r is not None and len(r) > 1 and tail is not None and tail.confianza is not None and tail.confianza.calculable:
+        bloques.append(_grafico_card(
+            "Distribución de retornos diarios",
+            charts.histograma_retornos(r, tail.var_historico, tail.cvar_historico, tail.confianza_nivel),
+            "En rojo, la cola de pérdidas más allá del VaR. La curva punteada es una normal de referencia: "
+            "si el histograma tiene colas más gruesas que la curva, el riesgo real supera al del modelo normal.",
+        ))
+    if corr is not None and etiquetas is not None and len(etiquetas) > 1:
+        bloques.append(_grafico_card(
+            "Matriz de correlación",
+            charts.heatmap_correlacion(np.asarray(corr), list(etiquetas)),
+            "Rojo = se mueven juntos; azul = se mueven al revés. Mucho rojo fuera de la diagonal "
+            "significa diversificación aparente.",
+        ))
+    if r is not None and len(r) > 1:
+        bloques.append(_grafico_card("Curva de patrimonio (histórica)", charts.curva_patrimonio(r)))
+        bloques.append(_grafico_card("Drawdown bajo el agua", charts.underwater_drawdown(r)))
+
+    if not bloques:
+        return ""
+    return f'<div class="graficos"><h2>Análisis visual</h2><div class="detalle-grid">{"".join(bloques)}</div></div>'
+
+
+def informe_html(moneda_base: str, series: dict | None = None, **dims) -> str:
     ejes = _ejes(dims)
     radar = _radar_svg(ejes)
     tarjetas = "".join(_tarjeta(e) for e in ejes)
+    graficos = _panel_graficos(series, dims)
     detalle = _panel_detalle(dims)
     aviso_largo = _c(AVISO_LARGO).replace("\n", "<br>")
 
@@ -236,8 +290,11 @@ def informe_html(moneda_base: str, **dims) -> str:
   .conf {{ font-size: 11px; font-weight: 600; }}
   .conf-ok {{ color: #34d399; }}
   .conf-fragil {{ color: #fbbf24; }}
-  .detalle {{ margin-top: 18px; }}
-  .detalle-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }}
+  .detalle, .graficos {{ margin-top: 18px; }}
+  .graficos h2 {{ font-size: 13px; color: #8b97a8; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .6px; margin-bottom: 8px; }}
+  .detalle-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }}
+  .detbox.wide {{ grid-column: 1 / -1; }}
   .detbox {{ background: #131926; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }}
   .detbox h3 {{ font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #e5e9f0; }}
   .det-note {{ font-size: 12px; color: #9fb0c3; margin: 8px 0; }}
@@ -277,6 +334,8 @@ def informe_html(moneda_base: str, **dims) -> str:
       <div class="card-grid">{tarjetas}</div>
     </div>
   </div>
+
+  {graficos}
 
   <div class="detalle">
     <h2>Detalle cuantitativo</h2>

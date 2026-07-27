@@ -27,6 +27,7 @@ from radar_cartera.core import (
     currency_risk,
     diversification,
     factor_exposure,
+    projections,
     sequence_risk,
     shock_resistance,
     tail_risk,
@@ -96,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     cur = currency_risk.calcular(exposicion, cartera.moneda_base)
 
     div = tail = seq = shocks = factores_res = None
+    series = None
     if not args.precios:
         motivo = "No se entrego CSV de precios (--precios); requiere series de retornos."
         conf = _sin_dato(motivo)
@@ -120,6 +122,15 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"AVISO: factores no usados ({e})", file=sys.stderr)
             factores_res = factor_exposure.calcular(r_cartera, ret.df, pesos, ret.n_obs, factores_df)
             shocks = shock_resistance.calcular(r_cartera, ret.n_obs, beta_mercado=factores_res.beta_mercado)
+
+            # Bundle de series para los graficos del informe visual (solo HTML).
+            proy = projections.montecarlo_trayectorias(r_cartera.to_numpy())
+            series = {
+                "retorno": r_cartera.to_numpy(),
+                "corr": ret.df.corr().to_numpy() if ret.df.shape[1] > 1 else None,
+                "etiquetas": list(ret.df.columns),
+                "proyeccion": proy,
+            }
         except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
             conf = _sin_dato(str(e))
             div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({e}).")
@@ -133,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.html:
         with open(args.html, "w", encoding="utf-8") as f:
-            f.write(informe_html(cartera.moneda_base, **dims))
+            f.write(informe_html(cartera.moneda_base, series=series, **dims))
         print(f"\n[informe visual escrito en {args.html}]", file=sys.stderr)
 
     return 0
