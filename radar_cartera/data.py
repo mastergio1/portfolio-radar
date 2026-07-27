@@ -178,3 +178,38 @@ def retornos_cartera(retornos: Retornos, pesos: pd.Series) -> pd.Series:
     w = w / total  # renormaliza sobre los instrumentos con datos
     serie = retornos.df[cols].to_numpy() @ w.to_numpy()
     return pd.Series(serie, index=retornos.df.index, name="cartera")
+
+
+def cargar_factores(ruta_csv: str, index_alinear: pd.Index) -> pd.DataFrame:
+    """Lee un CSV de factores (fecha + una columna por factor, en RETORNOS diarios)
+    y lo alinea a las fechas de los retornos de la cartera (interseccion, sin rellenar).
+
+    Es el insumo de las dimensiones 4 (shocks) y 6 (factores).
+    """
+    df = pd.read_csv(ruta_csv)
+    df.columns = [c.strip() for c in df.columns]
+    col_fecha = df.columns[0]
+    df[col_fecha] = pd.to_datetime(df[col_fecha], errors="coerce")
+    if df[col_fecha].isna().any():
+        raise DatosInsuficientes("Hay fechas no parseables en el CSV de factores.")
+    df = df.set_index(col_fecha).sort_index()
+    for c in df.columns:
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    alineado = df.reindex(index_alinear).dropna(how="any")
+    if alineado.empty:
+        raise DatosInsuficientes(
+            "Los factores no comparten fechas con los retornos de la cartera."
+        )
+    return alineado
+
+
+def exposicion_por_moneda(cartera: Cartera, fx_spot: dict[str, float] | None = None) -> pd.Series:
+    """Participacion de la cartera por moneda (suma 1), calculada en moneda base.
+
+    Es la parte de la dimension 7 (riesgo cambiario) que se calcula solo con los
+    pesos y la moneda de cada posicion: siempre disponible, como la concentracion.
+    """
+    montos = cartera.montos_en_base(fx_spot)
+    monedas = pd.Series({p.instrumento: p.moneda for p in cartera.posiciones})
+    por_moneda = montos.groupby(monedas).sum()
+    return por_moneda / por_moneda.sum()

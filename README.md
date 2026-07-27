@@ -12,9 +12,9 @@ Un "analista cuantitativo de bolsillo": analiza una cartera con técnicas de una
 mesa quant, pero para carteras pequeñas y en lenguaje llano. **Diagnostica riesgo
 y educa; no recomienda comprar ni vender.**
 
-## Estado: Fases 1-2
+## Estado: Fases 1-3 (radar de 7 ejes completo) + informe visual HTML
 
-Implementadas cuatro dimensiones del radar:
+Implementadas las siete dimensiones del radar:
 
 1. **Concentración** — ¿cuánto depende de una sola apuesta? (HHI, número efectivo
    de posiciones, mayor peso). Solo necesita los pesos.
@@ -22,11 +22,26 @@ Implementadas cuatro dimensiones del radar:
    correlación, PCA, ratio de diversificación). Necesita series de retornos.
 3. **Riesgo de cola** — ¿qué tan mal puede ir? (volatilidad anualizada, VaR por tres
    métodos —histórico, paramétrico, Monte Carlo—, CVaR/Expected Shortfall, EWMA).
-   Necesita el retorno de la cartera.
+4. **Resistencia a shocks** — ¿cómo aguanta una crisis? (peores ventanas históricas,
+   escenarios de shock de mercado vía beta, crisis nombradas 2008/2020/2019-CL). Una
+   crisis solo se evalúa si la historia cubre esas fechas; si no, se declara "sin dato".
 5. **Riesgo de secuencia** — ¿el camino arruina aunque el final sea bueno? (máx.
    drawdown, duración bajo el agua, y sequence-of-returns risk **solo si hay
-   flujos**). Sin un retiro/aporte declarado, el orden de los retornos no cambia el
-   final y la dimensión se reduce a max drawdown, y se dice.
+   flujos**). Sin un retiro/aporte declarado, el orden no cambia el final y la
+   dimensión se reduce a max drawdown, y se dice.
+6. **Exposición a factores** — ¿a qué se le apuesta en realidad? (CAPM beta/alpha/R²,
+   atribución de riesgo por contribución de componentes, tracking error).
+7. **Riesgo cambiario** — ¿cuánto de mi riesgo es el dólar? (exposición por moneda y,
+   con series FX, cuánto de la varianza viene del tipo de cambio). *Nuevo en la v2:
+   para el usuario chileno el dólar suele ser un factor de riesgo dominante.*
+
+### Informe visual (HTML)
+
+Con `--html salida.html` se genera un panel autocontenido (tema oscuro, radar de 7
+ejes en SVG, tarjetas por dimensión y detalle cuantitativo). **Adopta la estética de
+un panel quant moderno pero no su funcionalidad advice-y:** no hay optimizador, ni
+"portafolio óptimo", ni botón de rebalanceo, ni modelos de ML, ni datos en vivo —
+eso contradiría los principios innegociables (diagnostica, no recomienda).
 
 Principios que ya viven en el código:
 
@@ -47,26 +62,25 @@ pip install -r requirements.txt
 ## Uso
 
 ```bash
-# Cuatro dimensiones (con precios)
-python -m radar_cartera.cli \
-  --cartera examples/cartera_concentrada.csv \
-  --moneda-base CLP \
-  --precios examples/precios_concentrada.csv
-
-# Cartera con monedas mezcladas: se declara el tipo de cambio spot a la base.
-# --confianza fija el nivel del VaR/CVaR; --retiro-mensual activa el
-# sequence-of-returns risk (en moneda base).
+# Radar completo (7 ejes) + informe visual HTML
 python -m radar_cartera.cli \
   --cartera examples/cartera_diversificada.csv \
   --moneda-base CLP \
   --precios examples/precios_diversificada.csv \
+  --factores examples/factores_diversificada.csv \
   --fx USD=950 \
   --confianza 0.99 \
-  --retiro-mensual 300000
+  --retiro-mensual 300000 \
+  --html informe.html
 
-# Sin --precios: la concentración se calcula igual; las dimensiones 2, 3 y 5 se
-# declaran "sin dato" en vez de inventar un número.
+# Sin --precios: la concentración y el riesgo cambiario (exposición) se calculan
+# igual; las dimensiones 2, 3, 4, 5 y 6 se declaran "sin dato" en vez de inventar.
 ```
+
+Datos por dimensión: `--precios` habilita 2/3/4/5/6; `--factores` añade beta/alpha/R²
+(dim 6) y los escenarios de mercado (dim 4); `--retiro-mensual` activa el
+sequence-of-returns risk (dim 5); `--fx` convierte montos a moneda base para la
+exposición cambiaria (dim 7).
 
 ### Formato de entrada
 
@@ -85,15 +99,18 @@ Fase 0. Para regenerarlos:
 python examples/generar_datos.py
 ```
 
-Contraste esperado:
+Contraste esperado (con `--fx USD=950`):
 
-| Cartera | Concentración | Diversificación real | Riesgo de cola | Riesgo de secuencia |
-|---|---|---|---|---|
-| `cartera_concentrada` (85% en una posición, activos correlacionados) | **alto** (~73) | **alto** (~95) | **medio** (vol ~21%) | **medio** (max dd ~21%) |
-| `cartera_diversificada` (8 posiciones parejas, poco correlacionadas) | **bajo** (~13) | **bajo** (~22) | **bajo** (vol ~7%) | **bajo** (max dd ~9%) |
+| Cartera | Concentr. | Diversif. | Cola | Shocks | Secuencia | Factores | Cambiario |
+|---|---|---|---|---|---|---|---|
+| `concentrada` | alto (73) | alto (95) | medio | medio | medio | alto (β≈1.2) | bajo (0%) |
+| `diversificada` | bajo (13) | bajo (22) | bajo | bajo | bajo | bajo (β≈0.2) | **alto (46% USD)** |
 
-La diversificación real reduce el riesgo a nivel de portafolio: la cartera repartida
-tiene menor cola y menor drawdown, no solo menor concentración.
+Dos lecturas que el radar de 7 ejes deja a la vista:
+- La diversificación real reduce el riesgo a nivel de portafolio (menor cola, menor
+  drawdown, menor exposición sistémica), no solo la concentración.
+- La cartera "bien diversificada" esconde una **apuesta al dólar del 46%** — un riesgo
+  que un radar de 6 ejes no habría mostrado. Ése es el motivo del 7.º eje.
 
 ## Pruebas
 
@@ -104,9 +121,10 @@ python -m pytest tests/ -q
 ## Hoja de ruta (resumen)
 
 - **Fase 1:** entrada + Concentración + Diversificación real. ✅
-- **Fase 2 (esta):** riesgo de cola y de secuencia (VaR/CVaR, Monte Carlo, drawdowns). ✅
-- Fase 3: shocks, factores y **riesgo cambiario** (7.º eje).
-- Fase 4: informe (radar de 7 ejes + narrativa).
+- **Fase 2:** riesgo de cola y de secuencia (VaR/CVaR, Monte Carlo, drawdowns). ✅
+- **Fase 3 (esta):** shocks, factores y **riesgo cambiario** (7.º eje). ✅
+- **Fase 4 (adelantada en parte):** informe visual HTML (radar de 7 ejes). ✅ La
+  narrativa por LLM queda para la Fase 5.
 - Fase 5 (v2): capa de redacción con LLM (sin cálculo).
 - Fase 6 (v2): "El Laboratorio" (optimización educativa), tras revisión legal.
 

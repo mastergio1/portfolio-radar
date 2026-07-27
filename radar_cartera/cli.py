@@ -1,16 +1,20 @@
-"""Interfaz de linea de comandos — Fases 1-2.
+"""Interfaz de linea de comandos — Fases 1-3.
 
 Uso:
   python -m radar_cartera.cli --cartera examples/cartera_concentrada.csv \
-      --moneda-base CLP [--precios examples/precios_concentrada.csv] \
-      [--fx USD=950,EUR=1050] [--confianza 0.95] [--retiro-mensual 200000]
+      --moneda-base CLP --precios examples/precios_concentrada.csv \
+      [--factores examples/factores_concentrada.csv] [--fx USD=950] \
+      [--confianza 0.95] [--retiro-mensual 200000] [--html salida.html]
 
-Concentracion (dim 1) se calcula siempre (solo pesos). Diversificacion (dim 2),
-riesgo de cola (dim 3) y riesgo de secuencia (dim 5) requieren --precios; sin
-precios se declaran "sin dato" en vez de inventar.
-
-El riesgo de secuencia mide el sequence-of-returns risk solo si se declara un
---retiro-mensual; sin flujos se reduce a max drawdown y se dice (spec v2, cambio G).
+Dimensiones y sus datos minimos:
+  1 Concentracion        -> solo pesos (siempre)
+  2 Diversificacion real -> --precios
+  3 Riesgo de cola       -> --precios
+  4 Resistencia a shocks -> --precios (+ --factores para escenarios de mercado)
+  5 Riesgo de secuencia  -> --precios (+ --retiro-mensual para sequence-of-returns)
+  6 Exposicion a factores-> --precios (+ --factores para beta/alpha/R^2)
+  7 Riesgo cambiario     -> pesos+moneda (exposicion siempre); FX var: pendiente serie
+Sin los datos requeridos, cada dimension se declara "sin dato" en vez de inventar.
 """
 
 from __future__ import annotations
@@ -18,15 +22,26 @@ from __future__ import annotations
 import argparse
 import sys
 
-from radar_cartera.core import concentration, diversification, sequence_risk, tail_risk
+from radar_cartera.core import (
+    concentration,
+    currency_risk,
+    diversification,
+    factor_exposure,
+    sequence_risk,
+    shock_resistance,
+    tail_risk,
+)
 from radar_cartera.core.fragility import Confianza
 from radar_cartera.data import (
     DatosInsuficientes,
     cargar_cartera,
+    cargar_factores,
     cargar_retornos_desde_precios,
+    exposicion_por_moneda,
     retornos_cartera,
 )
 from radar_cartera.report import informe
+from radar_cartera.report_html import informe_html
 
 
 def _parse_fx(texto: str | None) -> dict[str, float]:
@@ -42,42 +57,24 @@ def _parse_fx(texto: str | None) -> dict[str, float]:
     return fx
 
 
-def _sin_dato_div(motivo: str) -> diversification.ResultadoDiversificacion:
-    conf = Confianza(fragil=True, calculable=False, motivos=(motivo,))
-    return diversification.ResultadoDiversificacion(
-        None, None, None, None, None, conf.etiqueta, conf,
-        f"Diversificacion real: sin dato ({motivo}).",
-    )
-
-
-def _sin_dato_tail(motivo: str) -> tail_risk.ResultadoRiesgoCola:
-    conf = Confianza(fragil=True, calculable=False, motivos=(motivo,))
-    return tail_risk.ResultadoRiesgoCola(
-        0.95, None, None, None, None, None, None, None, None,
-        conf.etiqueta, conf, f"Riesgo de cola: sin dato ({motivo}).",
-    )
-
-
-def _sin_dato_seq(motivo: str) -> sequence_risk.ResultadoRiesgoSecuencia:
-    conf = Confianza(fragil=True, calculable=False, motivos=(motivo,))
-    return sequence_risk.ResultadoRiesgoSecuencia(
-        None, None, None, False, None, None, None, None, None,
-        None, conf.etiqueta, conf, f"Riesgo de secuencia: sin dato ({motivo}).",
-    )
+def _sin_dato(motivo: str) -> Confianza:
+    return Confianza(fragil=True, calculable=False, motivos=(motivo,))
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="radar_cartera",
-        description="Radar de Cartera (Fases 1-2). DIAGNOSTICO EDUCATIVO, NO consejo de inversion.",
+        description="Radar de Cartera (Fases 1-3). DIAGNOSTICO EDUCATIVO, NO consejo de inversion.",
     )
     p.add_argument("--cartera", required=True, help="CSV con columnas instrumento, monto [, moneda]")
     p.add_argument("--moneda-base", required=True, help="Moneda base, p. ej. CLP")
     p.add_argument("--precios", help="CSV de precios (fecha + una columna por instrumento)")
+    p.add_argument("--factores", help="CSV de factores en retornos (fecha + columnas de factores)")
     p.add_argument("--fx", help="Tipos de cambio spot a la base, p. ej. USD=950,EUR=1050")
     p.add_argument("--confianza", type=float, default=0.95, help="Nivel de confianza del VaR/CVaR (0-1)")
     p.add_argument("--retiro-mensual", type=float, default=0.0,
                    help="Retiro mensual en moneda base para medir sequence-of-returns risk")
+    p.add_argument("--html", help="Ruta para escribir el informe visual en HTML")
     args = p.parse_args(argv)
 
     if not (0.5 < args.confianza < 1.0):
@@ -89,34 +86,56 @@ def main(argv: list[str] | None = None) -> int:
         fx = _parse_fx(args.fx)
         pesos = cartera.pesos(fx)
         capital_base = float(cartera.montos_en_base(fx).sum())
+        exposicion = exposicion_por_moneda(cartera, fx)
     except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
         print(f"ERROR de datos: {e}", file=sys.stderr)
         return 2
 
     conc = concentration.calcular(pesos)
+    # Dimension 7: la exposicion por moneda se calcula siempre (solo pesos+moneda).
+    cur = currency_risk.calcular(exposicion, cartera.moneda_base)
 
+    div = tail = seq = shocks = factores_res = None
     if not args.precios:
         motivo = "No se entrego CSV de precios (--precios); requiere series de retornos."
-        div = _sin_dato_div(motivo)
-        tail = _sin_dato_tail(motivo)
-        seq = _sin_dato_seq(motivo)
+        conf = _sin_dato(motivo)
+        div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({motivo}).")
+        tail = tail_risk.ResultadoRiesgoCola(args.confianza, None, None, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de cola: sin dato ({motivo}).")
+        seq = sequence_risk.ResultadoRiesgoSecuencia(None, None, None, False, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de secuencia: sin dato ({motivo}).")
+        shocks = shock_resistance.ResultadoShocks(confianza=conf, banda=conf.etiqueta, frase=f"Resistencia a shocks: sin dato ({motivo}).")
+        factores_res = factor_exposure.ResultadoFactores(confianza=conf, banda=conf.etiqueta, frase=f"Exposicion a factores: sin dato ({motivo}).")
     else:
         try:
             ret = cargar_retornos_desde_precios(args.precios, cartera.instrumentos)
-            div = diversification.calcular(ret.df, ret.n_obs)
             r_cartera = retornos_cartera(ret, pesos)
+            div = diversification.calcular(ret.df, ret.n_obs)
             tail = tail_risk.calcular(r_cartera, ret.n_obs, args.confianza)
-            seq = sequence_risk.calcular(
-                r_cartera, ret.n_obs,
-                capital_base=capital_base,
-                retiro_mensual=args.retiro_mensual,
-            )
-        except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
-            div = _sin_dato_div(str(e))
-            tail = _sin_dato_tail(str(e))
-            seq = _sin_dato_seq(str(e))
+            seq = sequence_risk.calcular(r_cartera, ret.n_obs, capital_base=capital_base, retiro_mensual=args.retiro_mensual)
 
-    print(informe(cartera.moneda_base, conc, div, tail, seq))
+            factores_df = None
+            if args.factores:
+                try:
+                    factores_df = cargar_factores(args.factores, r_cartera.index)
+                except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
+                    print(f"AVISO: factores no usados ({e})", file=sys.stderr)
+            factores_res = factor_exposure.calcular(r_cartera, ret.df, pesos, ret.n_obs, factores_df)
+            shocks = shock_resistance.calcular(r_cartera, ret.n_obs, beta_mercado=factores_res.beta_mercado)
+        except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
+            conf = _sin_dato(str(e))
+            div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({e}).")
+            tail = tail_risk.ResultadoRiesgoCola(args.confianza, None, None, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de cola: sin dato ({e}).")
+            seq = sequence_risk.ResultadoRiesgoSecuencia(None, None, None, False, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de secuencia: sin dato ({e}).")
+            shocks = shock_resistance.ResultadoShocks(confianza=conf, banda=conf.etiqueta, frase=f"Resistencia a shocks: sin dato ({e}).")
+            factores_res = factor_exposure.ResultadoFactores(confianza=conf, banda=conf.etiqueta, frase=f"Exposicion a factores: sin dato ({e}).")
+
+    dims = dict(conc=conc, div=div, tail=tail, shocks=shocks, seq=seq, factores=factores_res, cur=cur)
+    print(informe(cartera.moneda_base, **dims))
+
+    if args.html:
+        with open(args.html, "w", encoding="utf-8") as f:
+            f.write(informe_html(cartera.moneda_base, **dims))
+        print(f"\n[informe visual escrito en {args.html}]", file=sys.stderr)
+
     return 0
 
 

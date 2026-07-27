@@ -30,6 +30,18 @@ def _precios_desde_retornos(retornos: np.ndarray, cols: list[str]) -> pd.DataFra
     return df
 
 
+def _guardar_factores(mercado: np.ndarray, nombre: str) -> None:
+    """Guarda el factor de mercado alineado a las fechas de los RETORNOS.
+
+    Los retornos cargados desde precios pierden la primera fecha (pct_change), asi
+    que el factor se alinea a fechas[1:] con mercado[1:] para que la beta CAPM
+    recupere las betas verdaderas al verificar a ojo.
+    """
+    fechas = pd.bdate_range(FECHA_INI, periods=len(mercado))
+    df = pd.DataFrame({"fecha": fechas[1:].strftime("%Y-%m-%d"), "MERCADO": mercado[1:]})
+    df.to_csv(os.path.join(DIR, nombre), index=False)
+
+
 def caso_concentrado(rng: np.random.Generator) -> None:
     cols = ["ACCION_A", "ACCION_B", "ACCION_C", "BONO_D"]
     # Un solo factor de mercado domina: betas altas, ruido idiosincratico bajo.
@@ -40,6 +52,7 @@ def caso_concentrado(rng: np.random.Generator) -> None:
     _precios_desde_retornos(retornos, cols).to_csv(
         os.path.join(DIR, "precios_concentrada.csv"), index=False
     )
+    _guardar_factores(mercado, "factores_concentrada.csv")
     # 85% en una sola posicion.
     cartera = pd.DataFrame(
         {
@@ -66,6 +79,7 @@ def caso_diversificado(rng: np.random.Generator) -> None:
     _precios_desde_retornos(retornos, cols).to_csv(
         os.path.join(DIR, "precios_diversificada.csv"), index=False
     )
+    _guardar_factores(mercado, "factores_diversificada.csv")
     # Pesos parejos (mezcla de monedas para ejercitar la conversion a base CLP).
     cartera = pd.DataFrame(
         {
