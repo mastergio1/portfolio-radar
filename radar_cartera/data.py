@@ -155,3 +155,26 @@ def cargar_retornos_desde_precios(
         n_obs=len(retornos),
         fechas_descartadas=int(descartadas),
     )
+
+
+def retornos_cartera(retornos: Retornos, pesos: pd.Series) -> pd.Series:
+    """Retorno diario de la cartera: combinacion ponderada de los retornos por activo.
+
+    Los pesos se alinean a las columnas con datos y se renormalizan sobre ellas
+    (si algun instrumento no tiene serie de precios, no puede pesar en el retorno).
+    Es el insumo de las dimensiones 3 (cola) y 5 (secuencia), que miran el
+    comportamiento del portafolio como un todo.
+    """
+    cols = retornos.instrumentos
+    w = pesos.reindex(cols)
+    if w.isna().any():
+        faltan = w.index[w.isna()].tolist()
+        raise DatosInsuficientes(
+            f"Faltan retornos para {faltan}; no se puede formar el retorno de la cartera."
+        )
+    total = w.sum()
+    if total <= 0:
+        raise DatosInsuficientes("Los pesos de los instrumentos con datos no son positivos.")
+    w = w / total  # renormaliza sobre los instrumentos con datos
+    serie = retornos.df[cols].to_numpy() @ w.to_numpy()
+    return pd.Series(serie, index=retornos.df.index, name="cartera")
