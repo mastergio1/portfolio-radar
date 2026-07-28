@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+
+# graphify: artefactos especificos de maquina / cache / volatiles (no portables).
+# El grafo consultable (graph.json), el reporte y el manifest SI se versionan.
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cache/
+graphify-out/cost.json
