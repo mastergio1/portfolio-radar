@@ -138,7 +138,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_init",
-      "community": 6,
+      "community": 0,
       "norm_label": "radar_cartera/__init__.py"
     },
     {
@@ -148,7 +148,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_init_rationale_1",
-      "community": 6,
+      "community": 0,
       "norm_label": "radar de cartera \u2014 analista cuantitativo de bolsillo.  herramienta de diagnostic"
     },
     {
@@ -252,10 +252,20 @@
       "norm_label": "underwater_drawdown()"
     },
     {
-      "label": "_marco()",
+      "label": "frontera_eficiente()",
       "file_type": "code",
       "source_file": "radar_cartera/charts.py",
       "source_location": "L205",
+      "_origin": "ast",
+      "id": "radar_cartera_charts_frontera_eficiente",
+      "community": 5,
+      "norm_label": "frontera_eficiente()"
+    },
+    {
+      "label": "_marco()",
+      "file_type": "code",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L244",
       "_origin": "ast",
       "id": "radar_cartera_charts_marco",
       "community": 5,
@@ -265,7 +275,7 @@
       "label": "_placeholder()",
       "file_type": "code",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L210",
+      "source_location": "L249",
       "_origin": "ast",
       "id": "radar_cartera_charts_placeholder",
       "community": 5,
@@ -275,7 +285,7 @@
       "label": "_ticks()",
       "file_type": "code",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L216",
+      "source_location": "L255",
       "_origin": "ast",
       "id": "radar_cartera_charts_ticks",
       "community": 5,
@@ -285,7 +295,7 @@
       "label": "_corto()",
       "file_type": "code",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L227",
+      "source_location": "L266",
       "_origin": "ast",
       "id": "radar_cartera_charts_corto",
       "community": 5,
@@ -295,7 +305,7 @@
       "label": "_color_corr()",
       "file_type": "code",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L235",
+      "source_location": "L274",
       "_origin": "ast",
       "id": "radar_cartera_charts_color_corr",
       "community": 5,
@@ -332,43 +342,53 @@
       "norm_label": "histograma de retornos diarios con var y cvar marcados y curva normal de referen"
     },
     {
+      "label": "Curva de la frontera eficiente (vol vs retorno) con carteras marcadas.     marca",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L206",
+      "_origin": "ast",
+      "id": "radar_cartera_charts_rationale_206",
+      "community": 5,
+      "norm_label": "curva de la frontera eficiente (vol vs retorno) con carteras marcadas.     marca"
+    },
+    {
       "label": "cli.py",
       "file_type": "code",
       "source_file": "radar_cartera/cli.py",
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_cli",
-      "community": 0,
+      "community": 1,
       "norm_label": "cli.py"
     },
     {
       "label": "_parse_fx()",
       "file_type": "code",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L49",
+      "source_location": "L50",
       "_origin": "ast",
       "id": "radar_cartera_cli_parse_fx",
-      "community": 0,
+      "community": 1,
       "norm_label": "_parse_fx()"
     },
     {
       "label": "_sin_dato()",
       "file_type": "code",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L62",
+      "source_location": "L63",
       "_origin": "ast",
       "id": "radar_cartera_cli_sin_dato",
-      "community": 0,
+      "community": 1,
       "norm_label": "_sin_dato()"
     },
     {
       "label": "main()",
       "file_type": "code",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L66",
+      "source_location": "L67",
       "_origin": "ast",
       "id": "radar_cartera_cli_main",
-      "community": 6,
+      "community": 1,
       "norm_label": "main()"
     },
     {
@@ -378,7 +398,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_cli_rationale_1",
-      "community": 0,
+      "community": 1,
       "norm_label": "interfaz de linea de comandos \u2014 fases 1-3.  uso:   python -m radar_cartera.cli -"
     },
     {
@@ -388,7 +408,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_init",
-      "community": 2,
+      "community": 0,
       "norm_label": "core/__init__.py"
     },
     {
@@ -398,7 +418,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_init_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "nucleo cuantitativo determinista. calcula todo, incluida la fragilidad.  fase 1:"
     },
     {
@@ -408,7 +428,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration",
-      "community": 2,
+      "community": 0,
       "norm_label": "concentration.py"
     },
     {
@@ -418,7 +438,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_resultadoconcentracion",
-      "community": 6,
+      "community": 0,
       "norm_label": "resultadoconcentracion"
     },
     {
@@ -428,7 +448,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_banda",
-      "community": 7,
+      "community": 6,
       "norm_label": "_banda()"
     },
     {
@@ -438,7 +458,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_calcular",
-      "community": 7,
+      "community": 6,
       "norm_label": "calcular()"
     },
     {
@@ -448,7 +468,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_py_series",
-      "community": 7,
+      "community": 6,
       "norm_label": "series"
     },
     {
@@ -458,7 +478,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "dimension 1 \u2014 concentracion. pregunta: cuanto depende de una sola apuesta.  tecn"
     },
     {
@@ -468,7 +488,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "radar_cartera_core_concentration_rationale_43",
-      "community": 7,
+      "community": 6,
       "norm_label": "calcula la concentracion a partir de los pesos (deben sumar ~1)."
     },
     {
@@ -478,7 +498,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk",
-      "community": 4,
+      "community": 0,
       "norm_label": "currency_risk.py"
     },
     {
@@ -488,7 +508,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_resultadoriesgocambiario",
-      "community": 4,
+      "community": 0,
       "norm_label": "resultadoriesgocambiario"
     },
     {
@@ -498,7 +518,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_banda",
-      "community": 4,
+      "community": 0,
       "norm_label": "_banda()"
     },
     {
@@ -508,7 +528,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_calcular",
-      "community": 4,
+      "community": 0,
       "norm_label": "calcular()"
     },
     {
@@ -518,7 +538,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_py_series",
-      "community": 4,
+      "community": 0,
       "norm_label": "series"
     },
     {
@@ -528,7 +548,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_rationale_1",
-      "community": 4,
+      "community": 0,
       "norm_label": "dimension 7 \u2014 riesgo cambiario (nueva en v2). pregunta: cuanto de mi riesgo es e"
     },
     {
@@ -538,7 +558,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "radar_cartera_core_currency_risk_rationale_51",
-      "community": 4,
+      "community": 0,
       "norm_label": "exposicion: participacion por moneda (suma 1), en moneda base.     componente_fx"
     },
     {
@@ -548,7 +568,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_diversification",
-      "community": 2,
+      "community": 0,
       "norm_label": "diversification.py"
     },
     {
@@ -558,7 +578,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "radar_cartera_core_diversification_resultadodiversificacion",
-      "community": 6,
+      "community": 4,
       "norm_label": "resultadodiversificacion"
     },
     {
@@ -598,7 +618,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_diversification_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "dimension 2 \u2014 diversificacion real. pregunta: los activos son de verdad independ"
     },
     {
@@ -618,7 +638,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure",
-      "community": 2,
+      "community": 0,
       "norm_label": "factor_exposure.py"
     },
     {
@@ -628,7 +648,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_resultadofactores",
-      "community": 6,
+      "community": 0,
       "norm_label": "resultadofactores"
     },
     {
@@ -638,7 +658,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_banda",
-      "community": 2,
+      "community": 0,
       "norm_label": "_banda()"
     },
     {
@@ -648,7 +668,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_atribucion_riesgo",
-      "community": 2,
+      "community": 0,
       "norm_label": "_atribucion_riesgo()"
     },
     {
@@ -658,7 +678,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_py_dataframe",
-      "community": 2,
+      "community": 0,
       "norm_label": "dataframe"
     },
     {
@@ -668,7 +688,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_py_series",
-      "community": 2,
+      "community": 0,
       "norm_label": "series"
     },
     {
@@ -678,7 +698,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_regresion",
-      "community": 2,
+      "community": 0,
       "norm_label": "_regresion()"
     },
     {
@@ -688,7 +708,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_py_ndarray",
-      "community": 2,
+      "community": 0,
       "norm_label": "ndarray"
     },
     {
@@ -698,7 +718,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_calcular",
-      "community": 2,
+      "community": 0,
       "norm_label": "calcular()"
     },
     {
@@ -708,7 +728,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "dimension 6 \u2014 exposicion a factores. pregunta: a que se le esta apostando en rea"
     },
     {
@@ -718,7 +738,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_rationale_53",
-      "community": 2,
+      "community": 0,
       "norm_label": "component contribution to risk: cuanto de la volatilidad total aporta cada     a"
     },
     {
@@ -728,7 +748,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "radar_cartera_core_factor_exposure_rationale_70",
-      "community": 2,
+      "community": 0,
       "norm_label": "regresion por minimos cuadrados con intercepto. devuelve (coefs, alpha, r^2)."
     },
     {
@@ -738,7 +758,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility",
-      "community": 2,
+      "community": 0,
       "norm_label": "fragility.py"
     },
     {
@@ -748,7 +768,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_confianza",
-      "community": 2,
+      "community": 0,
       "norm_label": "confianza"
     },
     {
@@ -758,7 +778,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_confianza_etiqueta",
-      "community": 2,
+      "community": 0,
       "norm_label": ".etiqueta()"
     },
     {
@@ -768,7 +788,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_evaluar_por_observaciones",
-      "community": 2,
+      "community": 0,
       "norm_label": "evaluar_por_observaciones()"
     },
     {
@@ -778,7 +798,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_combinar",
-      "community": 2,
+      "community": 0,
       "norm_label": "combinar()"
     },
     {
@@ -788,7 +808,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "fragilidad computada por el nucleo (spec v2, cambio a).  evaluar si un numero es"
     },
     {
@@ -798,7 +818,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_rationale_20",
-      "community": 2,
+      "community": 0,
       "norm_label": "resultado de confianza de una metrica: valor + bandera + motivo(s)."
     },
     {
@@ -808,7 +828,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_rationale_34",
-      "community": 2,
+      "community": 0,
       "norm_label": "confianza segun el numero de observaciones disponibles."
     },
     {
@@ -818,7 +838,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "radar_cartera_core_fragility_rationale_57",
-      "community": 2,
+      "community": 0,
       "norm_label": "combina varias banderas: no calculable si alguna no lo es; fragil si alguna lo e"
     },
     {
@@ -828,7 +848,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_projections",
-      "community": 7,
+      "community": 6,
       "norm_label": "projections.py"
     },
     {
@@ -838,7 +858,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "radar_cartera_core_projections_resultadoproyeccion",
-      "community": 7,
+      "community": 6,
       "norm_label": "resultadoproyeccion"
     },
     {
@@ -848,7 +868,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "radar_cartera_core_projections_montecarlo_trayectorias",
-      "community": 7,
+      "community": 6,
       "norm_label": "montecarlo_trayectorias()"
     },
     {
@@ -858,7 +878,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_projections_py_ndarray",
-      "community": 7,
+      "community": 6,
       "norm_label": "ndarray"
     },
     {
@@ -868,7 +888,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_projections_rationale_1",
-      "community": 7,
+      "community": 6,
       "norm_label": "monte carlo de trayectorias (tecnica de la dimension 5 del spec).  simula rangos"
     },
     {
@@ -878,7 +898,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk",
-      "community": 2,
+      "community": 3,
       "norm_label": "sequence_risk.py"
     },
     {
@@ -888,7 +908,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_resultadoriesgosecuencia",
-      "community": 6,
+      "community": 3,
       "norm_label": "resultadoriesgosecuencia"
     },
     {
@@ -898,7 +918,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_banda",
-      "community": 1,
+      "community": 3,
       "norm_label": "_banda()"
     },
     {
@@ -908,7 +928,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_drawdown",
-      "community": 1,
+      "community": 3,
       "norm_label": "_drawdown()"
     },
     {
@@ -918,7 +938,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_py_ndarray",
-      "community": 1,
+      "community": 3,
       "norm_label": "ndarray"
     },
     {
@@ -928,7 +948,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_simular_secuencia_con_flujos",
-      "community": 1,
+      "community": 3,
       "norm_label": "_simular_secuencia_con_flujos()"
     },
     {
@@ -938,7 +958,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_calcular",
-      "community": 1,
+      "community": 3,
       "norm_label": "calcular()"
     },
     {
@@ -948,7 +968,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_py_series",
-      "community": 1,
+      "community": 3,
       "norm_label": "series"
     },
     {
@@ -958,7 +978,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_rationale_1",
-      "community": 2,
+      "community": 3,
       "norm_label": "dimension 5 \u2014 riesgo de secuencia. pregunta: el camino arruina aunque el final s"
     },
     {
@@ -968,7 +988,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_rationale_57",
-      "community": 1,
+      "community": 3,
       "norm_label": "devuelve (max_drawdown positivo, duracion maxima bajo el agua, drawdown actual)."
     },
     {
@@ -978,7 +998,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "radar_cartera_core_sequence_risk_rationale_75",
-      "community": 1,
+      "community": 3,
       "norm_label": "reordena la misma muestra de retornos muchas veces, aplicando el retiro cada"
     },
     {
@@ -988,7 +1008,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance",
-      "community": 2,
+      "community": 0,
       "norm_label": "shock_resistance.py"
     },
     {
@@ -998,7 +1018,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_resultadoshocks",
-      "community": 6,
+      "community": 0,
       "norm_label": "resultadoshocks"
     },
     {
@@ -1008,7 +1028,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_banda",
-      "community": 4,
+      "community": 7,
       "norm_label": "_banda()"
     },
     {
@@ -1018,7 +1038,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_peor_ventana",
-      "community": 4,
+      "community": 7,
       "norm_label": "_peor_ventana()"
     },
     {
@@ -1028,7 +1048,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_py_ndarray",
-      "community": 4,
+      "community": 7,
       "norm_label": "ndarray"
     },
     {
@@ -1038,7 +1058,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_calcular",
-      "community": 4,
+      "community": 7,
       "norm_label": "calcular()"
     },
     {
@@ -1048,7 +1068,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_py_series",
-      "community": 4,
+      "community": 7,
       "norm_label": "series"
     },
     {
@@ -1058,7 +1078,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_rationale_1",
-      "community": 2,
+      "community": 0,
       "norm_label": "dimension 4 \u2014 resistencia a shocks. pregunta: como aguanta una crisis.  tecnicas"
     },
     {
@@ -1068,7 +1088,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "radar_cartera_core_shock_resistance_rationale_54",
-      "community": 4,
+      "community": 7,
       "norm_label": "peor retorno acumulado en cualquier ventana movil de 'ventana' dias (perdida pos"
     },
     {
@@ -1078,7 +1098,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk",
-      "community": 1,
+      "community": 3,
       "norm_label": "tail_risk.py"
     },
     {
@@ -1088,7 +1108,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_resultadoriesgocola",
-      "community": 6,
+      "community": 0,
       "norm_label": "resultadoriesgocola"
     },
     {
@@ -1098,7 +1118,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_banda",
-      "community": 1,
+      "community": 3,
       "norm_label": "_banda()"
     },
     {
@@ -1108,7 +1128,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_var_historico",
-      "community": 1,
+      "community": 3,
       "norm_label": "_var_historico()"
     },
     {
@@ -1118,7 +1138,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_py_ndarray",
-      "community": 1,
+      "community": 3,
       "norm_label": "ndarray"
     },
     {
@@ -1128,7 +1148,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_cvar_historico",
-      "community": 1,
+      "community": 3,
       "norm_label": "_cvar_historico()"
     },
     {
@@ -1138,7 +1158,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_var_parametrico",
-      "community": 1,
+      "community": 3,
       "norm_label": "_var_parametrico()"
     },
     {
@@ -1148,7 +1168,7 @@
       "source_location": "L78",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_var_montecarlo",
-      "community": 1,
+      "community": 3,
       "norm_label": "_var_montecarlo()"
     },
     {
@@ -1158,7 +1178,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_ic_bootstrap_var",
-      "community": 1,
+      "community": 3,
       "norm_label": "_ic_bootstrap_var()"
     },
     {
@@ -1168,7 +1188,7 @@
       "source_location": "L104",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_ewma_vol",
-      "community": 1,
+      "community": 3,
       "norm_label": "_ewma_vol()"
     },
     {
@@ -1178,7 +1198,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_calcular",
-      "community": 1,
+      "community": 3,
       "norm_label": "calcular()"
     },
     {
@@ -1188,7 +1208,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_py_series",
-      "community": 1,
+      "community": 3,
       "norm_label": "series"
     },
     {
@@ -1198,7 +1218,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_rationale_1",
-      "community": 1,
+      "community": 3,
       "norm_label": "dimension 3 \u2014 riesgo de cola. pregunta: que tan mal puede ir.  tecnicas: volatil"
     },
     {
@@ -1208,7 +1228,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "radar_cartera_core_tail_risk_rationale_79",
-      "community": 1,
+      "community": 3,
       "norm_label": "monte carlo con student-t ajustada por curtosis: capta colas gordas y por eso"
     },
     {
@@ -1218,7 +1238,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_data",
-      "community": 0,
+      "community": 1,
       "norm_label": "data.py"
     },
     {
@@ -1228,7 +1248,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "radar_cartera_data_datosinsuficientes",
-      "community": 0,
+      "community": 1,
       "norm_label": "datosinsuficientes"
     },
     {
@@ -1237,8 +1257,8 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "exception",
-      "community": 0,
+      "id": "radar_cartera_data_py_exception",
+      "community": 1,
       "norm_label": "exception"
     },
     {
@@ -1248,7 +1268,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "radar_cartera_data_posicion",
-      "community": 0,
+      "community": 1,
       "norm_label": "posicion"
     },
     {
@@ -1258,7 +1278,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "radar_cartera_data_cartera",
-      "community": 0,
+      "community": 1,
       "norm_label": "cartera"
     },
     {
@@ -1268,7 +1288,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "radar_cartera_data_cartera_instrumentos",
-      "community": 0,
+      "community": 1,
       "norm_label": ".instrumentos()"
     },
     {
@@ -1278,7 +1298,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "radar_cartera_data_cartera_montos_en_base",
-      "community": 0,
+      "community": 1,
       "norm_label": ".montos_en_base()"
     },
     {
@@ -1288,7 +1308,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_data_py_series",
-      "community": 0,
+      "community": 1,
       "norm_label": "series"
     },
     {
@@ -1298,7 +1318,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "radar_cartera_data_cartera_pesos",
-      "community": 0,
+      "community": 1,
       "norm_label": ".pesos()"
     },
     {
@@ -1308,7 +1328,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "radar_cartera_data_cargar_cartera",
-      "community": 0,
+      "community": 1,
       "norm_label": "cargar_cartera()"
     },
     {
@@ -1318,7 +1338,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "radar_cartera_data_retornos",
-      "community": 0,
+      "community": 1,
       "norm_label": "retornos"
     },
     {
@@ -1328,7 +1348,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "radar_cartera_data_retornos_instrumentos",
-      "community": 0,
+      "community": 1,
       "norm_label": ".instrumentos()"
     },
     {
@@ -1338,7 +1358,7 @@
       "source_location": "L120",
       "_origin": "ast",
       "id": "radar_cartera_data_cargar_retornos_desde_precios",
-      "community": 0,
+      "community": 1,
       "norm_label": "cargar_retornos_desde_precios()"
     },
     {
@@ -1348,7 +1368,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "radar_cartera_data_retornos_cartera",
-      "community": 0,
+      "community": 1,
       "norm_label": "retornos_cartera()"
     },
     {
@@ -1358,7 +1378,7 @@
       "source_location": "L183",
       "_origin": "ast",
       "id": "radar_cartera_data_cargar_factores",
-      "community": 0,
+      "community": 1,
       "norm_label": "cargar_factores()"
     },
     {
@@ -1368,7 +1388,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "index",
-      "community": 0,
+      "community": 1,
       "norm_label": "index"
     },
     {
@@ -1378,7 +1398,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "radar_cartera_data_py_dataframe",
-      "community": 0,
+      "community": 1,
       "norm_label": "dataframe"
     },
     {
@@ -1388,7 +1408,7 @@
       "source_location": "L206",
       "_origin": "ast",
       "id": "radar_cartera_data_exposicion_por_moneda",
-      "community": 0,
+      "community": 1,
       "norm_label": "exposicion_por_moneda()"
     },
     {
@@ -1398,7 +1418,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_1",
-      "community": 0,
+      "community": 1,
       "norm_label": "carga de la cartera y de las series de precios. contrato de datos (spec v2 4bis)"
     },
     {
@@ -1408,7 +1428,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_22",
-      "community": 0,
+      "community": 1,
       "norm_label": "se levanta cuando faltan datos para cumplir el contrato (no se inventa nada)."
     },
     {
@@ -1418,7 +1438,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_42",
-      "community": 0,
+      "community": 1,
       "norm_label": "monto de cada posicion convertido a la moneda base.          fx_spot: unidades d"
     },
     {
@@ -1428,7 +1448,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_62",
-      "community": 0,
+      "community": 1,
       "norm_label": "participacion de cada instrumento (suma 1), calculada en moneda base."
     },
     {
@@ -1438,7 +1458,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_71",
-      "community": 0,
+      "community": 1,
       "norm_label": "lee una cartera desde csv.      columnas requeridas: instrumento, monto. columna"
     },
     {
@@ -1448,7 +1468,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_109",
-      "community": 0,
+      "community": 1,
       "norm_label": "retornos diarios en moneda base, ya alineados por fechas comunes."
     },
     {
@@ -1458,7 +1478,7 @@
       "source_location": "L124",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_124",
-      "community": 0,
+      "community": 1,
       "norm_label": "lee un csv de precios (fecha + una columna por instrumento) y calcula     retorn"
     },
     {
@@ -1468,7 +1488,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_161",
-      "community": 0,
+      "community": 1,
       "norm_label": "retorno diario de la cartera: combinacion ponderada de los retornos por activo."
     },
     {
@@ -1478,7 +1498,7 @@
       "source_location": "L184",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_184",
-      "community": 0,
+      "community": 1,
       "norm_label": "lee un csv de factores (fecha + una columna por factor, en retornos diarios)"
     },
     {
@@ -1488,7 +1508,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "radar_cartera_data_rationale_207",
-      "community": 0,
+      "community": 1,
       "norm_label": "participacion de la cartera por moneda (suma 1), calculada en moneda base."
     },
     {
@@ -1498,7 +1518,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_disclaimer",
-      "community": 6,
+      "community": 0,
       "norm_label": "disclaimer.py"
     },
     {
@@ -1508,7 +1528,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "radar_cartera_disclaimer_banner",
-      "community": 6,
+      "community": 0,
       "norm_label": "banner()"
     },
     {
@@ -1518,7 +1538,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "radar_cartera_disclaimer_envolver",
-      "community": 6,
+      "community": 0,
       "norm_label": "_envolver()"
     },
     {
@@ -1528,7 +1548,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_disclaimer_rationale_1",
-      "community": 6,
+      "community": 0,
       "norm_label": "avisos legales. principio innegociable 1: no es consejo de inversion.  el aviso"
     },
     {
@@ -1538,8 +1558,258 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "radar_cartera_disclaimer_rationale_26",
-      "community": 6,
+      "community": 0,
       "norm_label": "devuelve el aviso largo enmarcado, para encabezar una salida de consola."
+    },
+    {
+      "label": "laboratory.py",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory",
+      "community": 2,
+      "norm_label": "laboratory.py"
+    },
+    {
+      "label": "SinShrinkage",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_sinshrinkage",
+      "community": 2,
+      "norm_label": "sinshrinkage"
+    },
+    {
+      "label": "Exception",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_py_exception",
+      "community": 2,
+      "norm_label": "exception"
+    },
+    {
+      "label": "covarianza_ledoit_wolf()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L45",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "community": 2,
+      "norm_label": "covarianza_ledoit_wolf()"
+    },
+    {
+      "label": "DataFrame",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_py_dataframe",
+      "community": 2,
+      "norm_label": "dataframe"
+    },
+    {
+      "label": "ndarray",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_py_ndarray",
+      "community": 2,
+      "norm_label": "ndarray"
+    },
+    {
+      "label": "_metricas()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L91",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_metricas",
+      "community": 2,
+      "norm_label": "_metricas()"
+    },
+    {
+      "label": "_restr_suma_uno()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L100",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_restr_suma_uno",
+      "community": 2,
+      "norm_label": "_restr_suma_uno()"
+    },
+    {
+      "label": "minima_varianza()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L104",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_minima_varianza",
+      "community": 2,
+      "norm_label": "minima_varianza()"
+    },
+    {
+      "label": "maxima_sharpe()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L111",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_maxima_sharpe",
+      "community": 2,
+      "norm_label": "maxima_sharpe()"
+    },
+    {
+      "label": "risk_budgeting()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L123",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_risk_budgeting",
+      "community": 2,
+      "norm_label": "risk_budgeting()"
+    },
+    {
+      "label": "frontera_eficiente()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L140",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_frontera_eficiente",
+      "community": 2,
+      "norm_label": "frontera_eficiente()"
+    },
+    {
+      "label": "retornos_implicitos_bl()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L154",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_retornos_implicitos_bl",
+      "community": 2,
+      "norm_label": "retornos_implicitos_bl()"
+    },
+    {
+      "label": "fragilidad_optimo()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L165",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_fragilidad_optimo",
+      "community": 2,
+      "norm_label": "fragilidad_optimo()"
+    },
+    {
+      "label": "ResultadoOptimo",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L192",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_resultadooptimo",
+      "community": 2,
+      "norm_label": "resultadooptimo"
+    },
+    {
+      "label": "ResultadoLaboratorio",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L204",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_resultadolaboratorio",
+      "community": 2,
+      "norm_label": "resultadolaboratorio"
+    },
+    {
+      "label": "laboratorio()",
+      "file_type": "code",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L213",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_laboratorio",
+      "community": 2,
+      "norm_label": "laboratorio()"
+    },
+    {
+      "label": "Fase 6 \u2014 El Laboratorio (Zona B). Optimizacion EDUCATIVA.  REGLAS OBLIGATORIAS (",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_1",
+      "community": 2,
+      "norm_label": "fase 6 \u2014 el laboratorio (zona b). optimizacion educativa.  reglas obligatorias ("
+    },
+    {
+      "label": "Se levanta si no se puede aplicar Ledoit-Wolf: sin shrinkage no se optimiza.",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L40",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_40",
+      "community": 2,
+      "norm_label": "se levanta si no se puede aplicar ledoit-wolf: sin shrinkage no se optimiza."
+    },
+    {
+      "label": "Covarianza con shrinkage de Ledoit-Wolf hacia correlacion constante (2004).",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_46",
+      "community": 2,
+      "norm_label": "covarianza con shrinkage de ledoit-wolf hacia correlacion constante (2004)."
+    },
+    {
+      "label": "Reparte el riesgo segun 'presupuestos' (por defecto, iguales = risk parity).",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L124",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_124",
+      "community": 2,
+      "norm_label": "reparte el riesgo segun 'presupuestos' (por defecto, iguales = risk parity)."
+    },
+    {
+      "label": "Puntos (vol_anual, retorno_anual) de la frontera eficiente de Markowitz.",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L141",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_141",
+      "community": 2,
+      "norm_label": "puntos (vol_anual, retorno_anual) de la frontera eficiente de markowitz."
+    },
+    {
+      "label": "Black-Litterman (paso base): retornos de equilibrio que implican los pesos de",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L155",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_155",
+      "community": 2,
+      "norm_label": "black-litterman (paso base): retornos de equilibrio que implican los pesos de"
+    },
+    {
+      "label": "Reconstruye la 'solucion optima' sobre remuestreos (bootstrap) de la historia",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L167",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_167",
+      "community": 2,
+      "norm_label": "reconstruye la 'solucion optima' sobre remuestreos (bootstrap) de la historia"
+    },
+    {
+      "label": "Corre la Zona B con Ledoit-Wolf obligatorio. Lanza SinShrinkage si no se puede.",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L214",
+      "_origin": "ast",
+      "id": "radar_cartera_laboratory_rationale_214",
+      "community": 2,
+      "norm_label": "corre la zona b con ledoit-wolf obligatorio. lanza sinshrinkage si no se puede."
     },
     {
       "label": "narrative.py",
@@ -1548,7 +1818,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_narrative",
-      "community": 3,
+      "community": 4,
       "norm_label": "narrative.py"
     },
     {
@@ -1558,7 +1828,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "radar_cartera_narrative_narrativa",
-      "community": 3,
+      "community": 4,
       "norm_label": "narrativa"
     },
     {
@@ -1568,7 +1838,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "radar_cartera_narrative_construir_briefing",
-      "community": 3,
+      "community": 4,
       "norm_label": "construir_briefing()"
     },
     {
@@ -1578,7 +1848,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "radar_cartera_narrative_narrar_plantilla",
-      "community": 3,
+      "community": 4,
       "norm_label": "narrar_plantilla()"
     },
     {
@@ -1588,7 +1858,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "radar_cartera_narrative_esceptico_desde_briefing",
-      "community": 3,
+      "community": 4,
       "norm_label": "_esceptico_desde_briefing()"
     },
     {
@@ -1598,7 +1868,7 @@
       "source_location": "L182",
       "_origin": "ast",
       "id": "radar_cartera_narrative_narrar_llm",
-      "community": 3,
+      "community": 4,
       "norm_label": "narrar_llm()"
     },
     {
@@ -1608,7 +1878,7 @@
       "source_location": "L218",
       "_origin": "ast",
       "id": "radar_cartera_narrative_contiene_consejo",
-      "community": 3,
+      "community": 4,
       "norm_label": "contiene_consejo()"
     },
     {
@@ -1618,7 +1888,7 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "radar_cartera_narrative_numeros_permitidos",
-      "community": 3,
+      "community": 4,
       "norm_label": "numeros_permitidos()"
     },
     {
@@ -1628,7 +1898,7 @@
       "source_location": "L242",
       "_origin": "ast",
       "id": "radar_cartera_narrative_numeros_no_permitidos",
-      "community": 3,
+      "community": 4,
       "norm_label": "numeros_no_permitidos()"
     },
     {
@@ -1638,7 +1908,7 @@
       "source_location": "L260",
       "_origin": "ast",
       "id": "radar_cartera_narrative_generar_narrativa",
-      "community": 3,
+      "community": 4,
       "norm_label": "generar_narrativa()"
     },
     {
@@ -1648,7 +1918,7 @@
       "source_location": "L273",
       "_origin": "ast",
       "id": "radar_cartera_narrative_r",
-      "community": 3,
+      "community": 4,
       "norm_label": "_r()"
     },
     {
@@ -1658,7 +1928,7 @@
       "source_location": "L277",
       "_origin": "ast",
       "id": "radar_cartera_narrative_pct",
-      "community": 3,
+      "community": 4,
       "norm_label": "_pct()"
     },
     {
@@ -1668,7 +1938,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_1",
-      "community": 3,
+      "community": 4,
       "norm_label": "fase 5 \u2014 capa de redaccion / narrativa. el llm no calcula nada.  diseno (princip"
     },
     {
@@ -1678,7 +1948,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_46",
-      "community": 3,
+      "community": 4,
       "norm_label": "arma el paquete de numeros y banderas que se le entrega al llm. es la unica"
     },
     {
@@ -1688,7 +1958,7 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_139",
-      "community": 3,
+      "community": 4,
       "norm_label": "el angulo esceptico (obligatorio): donde el analisis miente, se rompe o es fragi"
     },
     {
@@ -1698,7 +1968,7 @@
       "source_location": "L183",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_183",
-      "community": 3,
+      "community": 4,
       "norm_label": "pide al llm que traduzca el briefing. lanza excepcion si no hay cliente/credenci"
     },
     {
@@ -1708,7 +1978,7 @@
       "source_location": "L224",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_224",
-      "community": 3,
+      "community": 4,
       "norm_label": "conjunto de numeros que el llm puede mencionar: los del briefing (mas enteros"
     },
     {
@@ -1718,7 +1988,7 @@
       "source_location": "L243",
       "_origin": "ast",
       "id": "radar_cartera_narrative_rationale_243",
-      "community": 3,
+      "community": 4,
       "norm_label": "numeros en el texto que no coinciden (dentro de tol) con ninguno permitido."
     },
     {
@@ -1728,7 +1998,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_report",
-      "community": 6,
+      "community": 0,
       "norm_label": "report.py"
     },
     {
@@ -1738,7 +2008,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "radar_cartera_report_barra",
-      "community": 6,
+      "community": 0,
       "norm_label": "_barra()"
     },
     {
@@ -1748,7 +2018,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "radar_cartera_report_eje",
-      "community": 6,
+      "community": 0,
       "norm_label": "_eje()"
     },
     {
@@ -1758,17 +2028,27 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "radar_cartera_report_informe",
-      "community": 6,
+      "community": 0,
       "norm_label": "informe()"
+    },
+    {
+      "label": "informe_laboratorio()",
+      "file_type": "code",
+      "source_file": "radar_cartera/report.py",
+      "source_location": "L112",
+      "_origin": "ast",
+      "id": "radar_cartera_report_informe_laboratorio",
+      "community": 1,
+      "norm_label": "informe_laboratorio()"
     },
     {
       "label": "informe_fase1()",
       "file_type": "code",
       "source_file": "radar_cartera/report.py",
-      "source_location": "L113",
+      "source_location": "L134",
       "_origin": "ast",
       "id": "radar_cartera_report_informe_fase1",
-      "community": 6,
+      "community": 0,
       "norm_label": "informe_fase1()"
     },
     {
@@ -1778,8 +2058,18 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "radar_cartera_report_rationale_1",
-      "community": 6,
+      "community": 0,
       "norm_label": "capa de redaccion (spec v2, cambio b): plantillas deterministas.  no hay llm: el"
+    },
+    {
+      "label": "Seccion del Laboratorio (Zona B). Opt-in. Simulacion educativa, no consejo.",
+      "file_type": "rationale",
+      "source_file": "radar_cartera/report.py",
+      "source_location": "L113",
+      "_origin": "ast",
+      "id": "radar_cartera_report_rationale_113",
+      "community": 1,
+      "norm_label": "seccion del laboratorio (zona b). opt-in. simulacion educativa, no consejo."
     },
     {
       "label": "report_html.py",
@@ -1902,10 +2192,20 @@
       "norm_label": "_panel_narrativa()"
     },
     {
-      "label": "informe_html()",
+      "label": "_panel_laboratorio()",
       "file_type": "code",
       "source_file": "radar_cartera/report_html.py",
       "source_location": "L258",
+      "_origin": "ast",
+      "id": "radar_cartera_report_html_panel_laboratorio",
+      "community": 9,
+      "norm_label": "_panel_laboratorio()"
+    },
+    {
+      "label": "informe_html()",
+      "file_type": "code",
+      "source_file": "radar_cartera/report_html.py",
+      "source_location": "L296",
       "_origin": "ast",
       "id": "radar_cartera_report_html_informe_html",
       "community": 9,
@@ -1948,7 +2248,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_fase1_test_pesos_suman_uno_moneda_unica",
-      "community": 0,
+      "community": 1,
       "norm_label": "test_pesos_suman_uno_moneda_unica()"
     },
     {
@@ -1958,7 +2258,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "tests_test_fase1_test_conversion_fx_afecta_los_pesos",
-      "community": 0,
+      "community": 1,
       "norm_label": "test_conversion_fx_afecta_los_pesos()"
     },
     {
@@ -1968,7 +2268,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "tests_test_fase1_test_falta_tipo_de_cambio_es_error_no_paridad",
-      "community": 0,
+      "community": 1,
       "norm_label": "test_falta_tipo_de_cambio_es_error_no_paridad()"
     },
     {
@@ -1978,7 +2278,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "tests_test_fase1_test_concentracion_extrema_una_sola_apuesta",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_concentracion_extrema_una_sola_apuesta()"
     },
     {
@@ -1988,7 +2288,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "tests_test_fase1_test_concentracion_equiponderada_es_baja",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_concentracion_equiponderada_es_baja()"
     },
     {
@@ -2098,7 +2398,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase2",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_fase2.py"
     },
     {
@@ -2108,7 +2408,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "tests_test_fase2_serie",
-      "community": 1,
+      "community": 3,
       "norm_label": "_serie()"
     },
     {
@@ -2118,7 +2418,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "tests_test_fase2_py_series",
-      "community": 1,
+      "community": 3,
       "norm_label": "series"
     },
     {
@@ -2128,7 +2428,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "tests_test_fase2_test_retorno_cartera_es_combinacion_ponderada",
-      "community": 0,
+      "community": 1,
       "norm_label": "test_retorno_cartera_es_combinacion_ponderada()"
     },
     {
@@ -2138,7 +2438,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "tests_test_fase2_test_var_y_cvar_positivos_y_ordenados",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_var_y_cvar_positivos_y_ordenados()"
     },
     {
@@ -2148,7 +2448,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "tests_test_fase2_test_var_parametrico_coincide_con_la_formula",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_var_parametrico_coincide_con_la_formula()"
     },
     {
@@ -2158,7 +2458,7 @@
       "source_location": "L60",
       "_origin": "ast",
       "id": "tests_test_fase2_test_pocas_observaciones_no_calcula_cola",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_pocas_observaciones_no_calcula_cola()"
     },
     {
@@ -2168,7 +2468,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "tests_test_fase2_test_colas_gordas_disparan_bandera_de_fragilidad",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_colas_gordas_disparan_bandera_de_fragilidad()"
     },
     {
@@ -2178,7 +2478,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "tests_test_fase2_test_max_drawdown_conocido",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_max_drawdown_conocido()"
     },
     {
@@ -2188,7 +2488,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "tests_test_fase2_test_sin_flujos_no_hay_sequence_risk",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_sin_flujos_no_hay_sequence_risk()"
     },
     {
@@ -2198,7 +2498,7 @@
       "source_location": "L100",
       "_origin": "ast",
       "id": "tests_test_fase2_test_con_flujos_hay_dispersion_de_secuencia",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_con_flujos_hay_dispersion_de_secuencia()"
     },
     {
@@ -2208,7 +2508,7 @@
       "source_location": "L113",
       "_origin": "ast",
       "id": "tests_test_fase2_test_retiro_agresivo_produce_riesgo_de_ruina",
-      "community": 1,
+      "community": 3,
       "norm_label": "test_retiro_agresivo_produce_riesgo_de_ruina()"
     },
     {
@@ -2218,7 +2518,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase2_rationale_1",
-      "community": 1,
+      "community": 3,
       "norm_label": "pruebas de la fase 2: riesgo de cola (dim 3) y riesgo de secuencia (dim 5)."
     },
     {
@@ -2228,7 +2528,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase3",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_fase3.py"
     },
     {
@@ -2238,7 +2538,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_fase3_serie",
-      "community": 4,
+      "community": 7,
       "norm_label": "_serie()"
     },
     {
@@ -2248,7 +2548,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "tests_test_fase3_py_series",
-      "community": 4,
+      "community": 7,
       "norm_label": "series"
     },
     {
@@ -2258,7 +2558,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_fase3_test_capm_recupera_la_beta",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_capm_recupera_la_beta()"
     },
     {
@@ -2268,7 +2568,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "tests_test_fase3_test_atribucion_de_riesgo_suma_uno",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_atribucion_de_riesgo_suma_uno()"
     },
     {
@@ -2278,7 +2578,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "tests_test_fase3_test_crisis_fuera_de_rango_es_sin_dato",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_crisis_fuera_de_rango_es_sin_dato()"
     },
     {
@@ -2288,7 +2588,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "tests_test_fase3_test_crisis_dentro_de_rango_se_calcula",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_crisis_dentro_de_rango_se_calcula()"
     },
     {
@@ -2298,7 +2598,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "tests_test_fase3_test_escenario_de_mercado_usa_la_beta",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_escenario_de_mercado_usa_la_beta()"
     },
     {
@@ -2308,7 +2608,7 @@
       "source_location": "L68",
       "_origin": "ast",
       "id": "tests_test_fase3_test_peor_ventana_detecta_la_caida",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_peor_ventana_detecta_la_caida()"
     },
     {
@@ -2318,7 +2618,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "tests_test_fase3_test_exposicion_por_moneda_convierte_a_base",
-      "community": 0,
+      "community": 1,
       "norm_label": "test_exposicion_por_moneda_convierte_a_base()"
     },
     {
@@ -2328,7 +2628,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "tests_test_fase3_test_riesgo_cambiario_marca_exposicion_no_base",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_riesgo_cambiario_marca_exposicion_no_base()"
     },
     {
@@ -2338,7 +2638,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "tests_test_fase3_test_riesgo_cambiario_todo_en_base_es_bajo",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_riesgo_cambiario_todo_en_base_es_bajo()"
     },
     {
@@ -2348,7 +2648,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "tests_test_fase3_test_descomposicion_fx_cuando_hay_series",
-      "community": 4,
+      "community": 7,
       "norm_label": "test_descomposicion_fx_cuando_hay_series()"
     },
     {
@@ -2358,7 +2658,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase3_rationale_1",
-      "community": 4,
+      "community": 7,
       "norm_label": "pruebas de la fase 3: shocks (dim 4), factores (dim 6) y riesgo cambiario (dim 7"
     },
     {
@@ -2368,7 +2668,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase4",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_fase4.py"
     },
     {
@@ -2378,7 +2678,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "tests_test_fase4_serie",
-      "community": 7,
+      "community": 6,
       "norm_label": "_serie()"
     },
     {
@@ -2388,7 +2688,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "tests_test_fase4_py_ndarray",
-      "community": 7,
+      "community": 6,
       "norm_label": "ndarray"
     },
     {
@@ -2398,7 +2698,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "tests_test_fase4_test_montecarlo_bandas_ordenadas_y_deterministas",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_montecarlo_bandas_ordenadas_y_deterministas()"
     },
     {
@@ -2408,7 +2708,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "tests_test_fase4_test_montecarlo_centrado_sin_deriva",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_montecarlo_centrado_sin_deriva()"
     },
     {
@@ -2418,7 +2718,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "tests_test_fase4_test_montecarlo_pocos_datos_no_calcula",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_montecarlo_pocos_datos_no_calcula()"
     },
     {
@@ -2438,7 +2738,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "tests_test_fase4_test_informe_html_incluye_graficos_y_aviso",
-      "community": 7,
+      "community": 6,
       "norm_label": "test_informe_html_incluye_graficos_y_aviso()"
     },
     {
@@ -2448,7 +2748,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase4_rationale_1",
-      "community": 7,
+      "community": 6,
       "norm_label": "pruebas de la fase 4: proyecciones monte carlo y generacion de graficos/html."
     },
     {
@@ -2458,7 +2758,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase5",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_fase5.py"
     },
     {
@@ -2468,7 +2768,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "tests_test_fase5_dims_basicos",
-      "community": 3,
+      "community": 4,
       "norm_label": "_dims_basicos()"
     },
     {
@@ -2478,7 +2778,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "tests_test_fase5_test_briefing_solo_contiene_numeros_del_nucleo",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_briefing_solo_contiene_numeros_del_nucleo()"
     },
     {
@@ -2488,7 +2788,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "tests_test_fase5_test_plantilla_titular_apunta_al_eje_alto",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_plantilla_titular_apunta_al_eje_alto()"
     },
     {
@@ -2498,7 +2798,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "tests_test_fase5_test_narrativa_nunca_da_consejo",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_narrativa_nunca_da_consejo()"
     },
     {
@@ -2508,7 +2808,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "tests_test_fase5_test_detecta_lenguaje_de_consejo",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_detecta_lenguaje_de_consejo()"
     },
     {
@@ -2518,7 +2818,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "tests_test_fase5_test_numeros_no_permitidos_atrapa_cifras_inventadas",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_numeros_no_permitidos_atrapa_cifras_inventadas()"
     },
     {
@@ -2528,7 +2828,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "tests_test_fase5_test_usar_llm_sin_credenciales_cae_a_plantilla",
-      "community": 3,
+      "community": 4,
       "norm_label": "test_usar_llm_sin_credenciales_cae_a_plantilla()"
     },
     {
@@ -2538,8 +2838,148 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "tests_test_fase5_rationale_1",
-      "community": 3,
+      "community": 4,
       "norm_label": "pruebas de la fase 5: narrativa (briefing, plantillas, guardarrailes, fallback)."
+    },
+    {
+      "label": "test_fase6.py",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_fase6",
+      "community": 2,
+      "norm_label": "test_fase6.py"
+    },
+    {
+      "label": "_retornos()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "tests_test_fase6_retornos",
+      "community": 2,
+      "norm_label": "_retornos()"
+    },
+    {
+      "label": "DataFrame",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "tests_test_fase6_py_dataframe",
+      "community": 2,
+      "norm_label": "dataframe"
+    },
+    {
+      "label": "test_shrinkage_intensidad_en_rango_y_matriz_valida()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_shrinkage_intensidad_en_rango_y_matriz_valida",
+      "community": 2,
+      "norm_label": "test_shrinkage_intensidad_en_rango_y_matriz_valida()"
+    },
+    {
+      "label": "test_sin_shrinkage_no_se_optimiza_un_solo_activo()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_sin_shrinkage_no_se_optimiza_un_solo_activo",
+      "community": 2,
+      "norm_label": "test_sin_shrinkage_no_se_optimiza_un_solo_activo()"
+    },
+    {
+      "label": "test_sin_shrinkage_pocas_observaciones()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L35",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_sin_shrinkage_pocas_observaciones",
+      "community": 2,
+      "norm_label": "test_sin_shrinkage_pocas_observaciones()"
+    },
+    {
+      "label": "test_gmv_tiene_menos_varianza_que_equiponderado()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L42",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_gmv_tiene_menos_varianza_que_equiponderado",
+      "community": 2,
+      "norm_label": "test_gmv_tiene_menos_varianza_que_equiponderado()"
+    },
+    {
+      "label": "test_max_sharpe_mejora_el_sharpe_in_sample()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "community": 2,
+      "norm_label": "test_max_sharpe_mejora_el_sharpe_in_sample()"
+    },
+    {
+      "label": "test_risk_parity_reparte_el_riesgo()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L63",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_risk_parity_reparte_el_riesgo",
+      "community": 2,
+      "norm_label": "test_risk_parity_reparte_el_riesgo()"
+    },
+    {
+      "label": "test_frontera_tiene_puntos()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L74",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_frontera_tiene_puntos",
+      "community": 2,
+      "norm_label": "test_frontera_tiene_puntos()"
+    },
+    {
+      "label": "test_fragilidad_turnover_en_rango()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L84",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "community": 2,
+      "norm_label": "test_fragilidad_turnover_en_rango()"
+    },
+    {
+      "label": "test_laboratorio_lleva_aviso_y_excluidos()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L93",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_laboratorio_lleva_aviso_y_excluidos",
+      "community": 2,
+      "norm_label": "test_laboratorio_lleva_aviso_y_excluidos()"
+    },
+    {
+      "label": "test_laboratorio_falla_sin_dos_instrumentos()",
+      "file_type": "code",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L103",
+      "_origin": "ast",
+      "id": "tests_test_fase6_test_laboratorio_falla_sin_dos_instrumentos",
+      "community": 2,
+      "norm_label": "test_laboratorio_falla_sin_dos_instrumentos()"
+    },
+    {
+      "label": "Pruebas de la Fase 6: El Laboratorio (Zona B) \u2014 optimizacion educativa.",
+      "file_type": "rationale",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "tests_test_fase6_rationale_1",
+      "community": 2,
+      "norm_label": "pruebas de la fase 6: el laboratorio (zona b) \u2014 optimizacion educativa."
     }
   ],
   "links": [
@@ -2813,7 +3253,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L235",
+      "source_location": "L274",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts",
@@ -2824,7 +3264,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L227",
+      "source_location": "L266",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts",
@@ -2851,6 +3291,17 @@
       "_origin": "ast",
       "source": "radar_cartera_charts",
       "target": "radar_cartera_charts_fan_montecarlo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L205",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts",
+      "target": "radar_cartera_charts_frontera_eficiente",
       "confidence_score": 1.0
     },
     {
@@ -2890,7 +3341,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L205",
+      "source_location": "L244",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts",
@@ -2901,7 +3352,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L210",
+      "source_location": "L249",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts",
@@ -2923,7 +3374,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L216",
+      "source_location": "L255",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts",
@@ -2981,6 +3432,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
+      "source_location": "L234",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_frontera_eficiente",
+      "target": "radar_cartera_charts_c",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
       "source_location": "L149",
       "weight": 1.0,
       "_origin": "ast",
@@ -2993,7 +3456,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L212",
+      "source_location": "L251",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts_placeholder",
@@ -3041,6 +3504,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
+      "source_location": "L239",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_frontera_eficiente",
+      "target": "radar_cartera_charts_svg",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
       "source_location": "L159",
       "weight": 1.0,
       "_origin": "ast",
@@ -3065,7 +3540,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/charts.py",
-      "source_location": "L211",
+      "source_location": "L250",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts_placeholder",
@@ -3105,6 +3580,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_charts_fan_montecarlo",
+      "target": "radar_cartera_charts_lin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L217",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_frontera_eficiente",
       "target": "radar_cartera_charts_lin",
       "confidence_score": 1.0
     },
@@ -3467,10 +3954,57 @@
       "target": "radar_cartera_charts_underwater_drawdown"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L220",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_frontera_eficiente",
+      "target": "radar_cartera_charts_marco",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L209",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_frontera_eficiente",
+      "target": "radar_cartera_charts_placeholder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/charts.py",
+      "source_location": "L206",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_charts_rationale_206",
+      "target": "radar_cartera_charts_frontera_eficiente",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "radar_cartera/report_html.py",
+      "source_location": "L262",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report_html_panel_laboratorio",
+      "target": "radar_cartera_charts_frontera_eficiente"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L66",
+      "source_location": "L67",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3481,7 +4015,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3492,7 +4026,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3712,7 +4246,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
-      "target": "radar_cartera_narrative",
+      "target": "radar_cartera_laboratory",
       "confidence_score": 1.0
     },
     {
@@ -3724,7 +4258,19 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
-      "target": "radar_cartera_narrative_generar_narrativa",
+      "target": "radar_cartera_laboratory_laboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli",
+      "target": "radar_cartera_laboratory_sinshrinkage",
       "confidence_score": 1.0
     },
     {
@@ -3733,6 +4279,30 @@
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
       "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli",
+      "target": "radar_cartera_narrative",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli",
+      "target": "radar_cartera_narrative_generar_narrativa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3744,7 +4314,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3756,7 +4326,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
@@ -3768,11 +4338,23 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli",
       "target": "radar_cartera_report_informe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli",
+      "target": "radar_cartera_report_informe_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -3791,7 +4373,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L90",
+      "source_location": "L94",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3803,7 +4385,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L106",
+      "source_location": "L113",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3815,7 +4397,7 @@
       "context": "return_type",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L62",
+      "source_location": "L63",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_sin_dato",
@@ -3828,7 +4410,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L98",
+      "source_location": "L102",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3840,7 +4422,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L100",
+      "source_location": "L104",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3852,7 +4434,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L116",
+      "source_location": "L123",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3864,7 +4446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L107",
+      "source_location": "L114",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3876,7 +4458,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L126",
+      "source_location": "L133",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3888,7 +4470,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L111",
+      "source_location": "L118",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3900,7 +4482,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L130",
+      "source_location": "L137",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3912,7 +4494,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L118",
+      "source_location": "L125",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3924,7 +4506,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L109",
+      "source_location": "L116",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3936,7 +4518,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L127",
+      "source_location": "L134",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3948,7 +4530,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L110",
+      "source_location": "L117",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3960,7 +4542,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L117",
+      "source_location": "L124",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3972,7 +4554,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L108",
+      "source_location": "L115",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3983,7 +4565,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L89",
+      "source_location": "L93",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -3995,7 +4577,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L123",
+      "source_location": "L130",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4007,7 +4589,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L114",
+      "source_location": "L121",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4019,7 +4601,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L93",
+      "source_location": "L97",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4031,7 +4613,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L115",
+      "source_location": "L122",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4043,7 +4625,19 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L146",
+      "source_location": "L147",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli_main",
+      "target": "radar_cartera_laboratory_laboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L159",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4055,7 +4649,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L151",
+      "source_location": "L166",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
@@ -4067,11 +4661,23 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/cli.py",
-      "source_location": "L147",
+      "source_location": "L160",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_cli_main",
       "target": "radar_cartera_report_informe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/cli.py",
+      "source_location": "L162",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_cli_main",
+      "target": "radar_cartera_report_informe_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -7136,7 +7742,7 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_data_datosinsuficientes",
-      "target": "exception",
+      "target": "radar_cartera_data_py_exception",
       "confidence_score": 1.0
     },
     {
@@ -7833,6 +8439,776 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L165",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_fragilidad_optimo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L140",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_frontera_eficiente",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L213",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_laboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_maxima_sharpe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L91",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_metricas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L104",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_minima_varianza",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L100",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_restr_suma_uno",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L204",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_resultadolaboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L192",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_resultadooptimo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L154",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_retornos_implicitos_bl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L123",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_risk_budgeting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory",
+      "target": "radar_cartera_laboratory_sinshrinkage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_1",
+      "target": "radar_cartera_laboratory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "submodule_import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "radar_cartera_laboratory",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L54",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "target": "radar_cartera_laboratory_sinshrinkage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L40",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_40",
+      "target": "radar_cartera_laboratory_sinshrinkage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L39",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_sinshrinkage",
+      "target": "radar_cartera_laboratory_py_exception",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "target": "radar_cartera_laboratory_py_dataframe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "generic_arg",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L215",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_46",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L86",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L76",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_frontera_tiene_puntos",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_gmv_tiene_menos_varianza_que_equiponderado",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L54",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L65",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_risk_parity_reparte_el_riesgo",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_shrinkage_intensidad_en_rango_y_matriz_valida",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_sin_shrinkage_no_se_optimiza_un_solo_activo",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_sin_shrinkage_pocas_observaciones",
+      "target": "radar_cartera_laboratory_covarianza_ledoit_wolf"
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L165",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_fragilidad_optimo",
+      "target": "radar_cartera_laboratory_py_dataframe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L213",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_py_dataframe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L165",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_fragilidad_optimo",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L140",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_frontera_eficiente",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L111",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_maxima_sharpe",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "parameter_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L91",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_metricas",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L104",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_minima_varianza",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L154",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_retornos_implicitos_bl",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L123",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_risk_budgeting",
+      "target": "radar_cartera_laboratory_py_ndarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L149",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_frontera_eficiente",
+      "target": "radar_cartera_laboratory_metricas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L239",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_metricas",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L58",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "target": "radar_cartera_laboratory_metricas"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L145",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_frontera_eficiente",
+      "target": "radar_cartera_laboratory_restr_suma_uno",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L119",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_maxima_sharpe",
+      "target": "radar_cartera_laboratory_restr_suma_uno",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L107",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_minima_varianza",
+      "target": "radar_cartera_laboratory_restr_suma_uno",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L136",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_risk_budgeting",
+      "target": "radar_cartera_laboratory_restr_suma_uno",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L232",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_minima_varianza",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L87",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "target": "radar_cartera_laboratory_minima_varianza"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_gmv_tiene_menos_varianza_que_equiponderado",
+      "target": "radar_cartera_laboratory_minima_varianza"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L233",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_maxima_sharpe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "target": "radar_cartera_laboratory_maxima_sharpe"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L234",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_risk_budgeting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L124",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_124",
+      "target": "radar_cartera_laboratory_risk_budgeting",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L66",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_risk_parity_reparte_el_riesgo",
+      "target": "radar_cartera_laboratory_risk_budgeting"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L257",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_frontera_eficiente",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L141",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_141",
+      "target": "radar_cartera_laboratory_frontera_eficiente",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_frontera_tiene_puntos",
+      "target": "radar_cartera_laboratory_frontera_eficiente"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L155",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_155",
+      "target": "radar_cartera_laboratory_retornos_implicitos_bl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L240",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_fragilidad_optimo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L167",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_167",
+      "target": "radar_cartera_laboratory_fragilidad_optimo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L88",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "target": "radar_cartera_laboratory_fragilidad_optimo"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L252",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_resultadooptimo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L213",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_laboratorio",
+      "target": "radar_cartera_laboratory_resultadolaboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/laboratory.py",
+      "source_location": "L214",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_laboratory_rationale_214",
+      "target": "radar_cartera_laboratory_laboratorio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L105",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_laboratorio_falla_sin_dos_instrumentos",
+      "target": "radar_cartera_laboratory_laboratorio"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L94",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_laboratorio_lleva_aviso_y_excluidos",
+      "target": "radar_cartera_laboratory_laboratorio"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "radar_cartera/narrative.py",
       "source_location": "L45",
       "weight": 1.0,
@@ -8282,11 +9658,22 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report.py",
-      "source_location": "L113",
+      "source_location": "L134",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report",
       "target": "radar_cartera_report_informe_fase1",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/report.py",
+      "source_location": "L112",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report",
+      "target": "radar_cartera_report_informe_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -8329,11 +9716,22 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report.py",
-      "source_location": "L114",
+      "source_location": "L135",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_informe_fase1",
       "target": "radar_cartera_report_informe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/report.py",
+      "source_location": "L113",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report_rationale_113",
+      "target": "radar_cartera_report_informe_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -8395,7 +9793,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L258",
+      "source_location": "L296",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html",
@@ -8433,6 +9831,17 @@
       "_origin": "ast",
       "source": "radar_cartera_report_html",
       "target": "radar_cartera_report_html_panel_graficos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/report_html.py",
+      "source_location": "L258",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report_html",
+      "target": "radar_cartera_report_html_panel_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -8508,7 +9917,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L265",
+      "source_location": "L304",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8536,6 +9945,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_panel_graficos",
+      "target": "radar_cartera_report_html_c",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/report_html.py",
+      "source_location": "L268",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report_html_panel_laboratorio",
       "target": "radar_cartera_report_html_c",
       "confidence_score": 1.0
     },
@@ -8616,7 +10037,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L260",
+      "source_location": "L298",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8651,7 +10072,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L261",
+      "source_location": "L299",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8675,7 +10096,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L264",
+      "source_location": "L303",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8687,7 +10108,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L259",
+      "source_location": "L297",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8711,7 +10132,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L263",
+      "source_location": "L301",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
@@ -8723,11 +10144,23 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "radar_cartera/report_html.py",
-      "source_location": "L262",
+      "source_location": "L300",
       "weight": 1.0,
       "_origin": "ast",
       "source": "radar_cartera_report_html_informe_html",
       "target": "radar_cartera_report_html_panel_narrativa",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "radar_cartera/report_html.py",
+      "source_location": "L302",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "radar_cartera_report_html_informe_html",
+      "target": "radar_cartera_report_html_panel_laboratorio",
       "confidence_score": 1.0
     },
     {
@@ -9745,8 +11178,272 @@
       "source": "tests_test_fase5_test_usar_llm_sin_credenciales_cae_a_plantilla",
       "target": "tests_test_fase5_dims_basicos",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L84",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L74",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_frontera_tiene_puntos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L42",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_gmv_tiene_menos_varianza_que_equiponderado",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L103",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_laboratorio_falla_sin_dos_instrumentos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L93",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_laboratorio_lleva_aviso_y_excluidos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_risk_parity_reparte_el_riesgo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_shrinkage_intensidad_en_rango_y_matriz_valida",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_sin_shrinkage_no_se_optimiza_un_solo_activo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L35",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6",
+      "target": "tests_test_fase6_test_sin_shrinkage_pocas_observaciones",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_rationale_1",
+      "target": "tests_test_fase6",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "return_type",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_retornos",
+      "target": "tests_test_fase6_py_dataframe",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L85",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_fragilidad_turnover_en_rango",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L75",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_frontera_tiene_puntos",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L43",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_gmv_tiene_menos_varianza_que_equiponderado",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L105",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_laboratorio_falla_sin_dos_instrumentos",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L94",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_laboratorio_lleva_aviso_y_excluidos",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_max_sharpe_mejora_el_sharpe_in_sample",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L64",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_risk_parity_reparte_el_riesgo",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_shrinkage_intensidad_en_rango_y_matriz_valida",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_sin_shrinkage_no_se_optimiza_un_solo_activo",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_fase6.py",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "tests_test_fase6_test_sin_shrinkage_pocas_observaciones",
+      "target": "tests_test_fase6_retornos",
+      "confidence_score": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d10125b44ab46b6512a41b7837ffbf28885ac1aa"
+  "built_at_commit": "2710dfa6dc349b3f411bd0d9435c148c5f311dc6"
 }

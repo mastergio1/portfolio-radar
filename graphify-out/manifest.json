@@ -20,14 +20,14 @@
     "semantic_hash": "4cfb3215f09f6ded45631e1a327fb798"
   },
   "radar_cartera/charts.py": {
-    "mtime": 1785155851.6739123,
-    "ast_hash": "417d12b50587306d3587e4dbdbc53743",
-    "semantic_hash": "417d12b50587306d3587e4dbdbc53743"
+    "mtime": 1785231093.6183383,
+    "ast_hash": "9fa40ee91ce09d414b05808414b4112c",
+    "semantic_hash": "9fa40ee91ce09d414b05808414b4112c"
   },
   "radar_cartera/cli.py": {
-    "mtime": 1785229964.4943643,
-    "ast_hash": "c027121dea8b340fd78235a12acbb628",
-    "semantic_hash": "c027121dea8b340fd78235a12acbb628"
+    "mtime": 1785231192.0583363,
+    "ast_hash": "4b6608b291b0158b5bb9a5516204dfaa",
+    "semantic_hash": "4b6608b291b0158b5bb9a5516204dfaa"
   },
   "radar_cartera/core/__init__.py": {
     "mtime": 1785154884.3379343,
@@ -95,14 +95,14 @@
     "semantic_hash": "78a885618c92858d221b0babf56565f6"
   },
   "radar_cartera/report.py": {
-    "mtime": 1785229894.6343658,
-    "ast_hash": "7b307d115ea99d7fb245e0925e42a56c",
-    "semantic_hash": "7b307d115ea99d7fb245e0925e42a56c"
+    "mtime": 1785231107.1903381,
+    "ast_hash": "a318968cf6aeb0435f89a11924fae378",
+    "semantic_hash": "a318968cf6aeb0435f89a11924fae378"
   },
   "radar_cartera/report_html.py": {
-    "mtime": 1785229940.2583647,
-    "ast_hash": "d7b737483993cc97ab567fb8971a9ebc",
-    "semantic_hash": "d7b737483993cc97ab567fb8971a9ebc"
+    "mtime": 1785231147.5543373,
+    "ast_hash": "0094ed97cdca2a817c5b265e80886d72",
+    "semantic_hash": "0094ed97cdca2a817c5b265e80886d72"
   },
   "tests/test_fase1.py": {
     "mtime": 1785150315.589892,
@@ -128,5 +128,15 @@
     "mtime": 1785230028.5383627,
     "ast_hash": "7e609ed8539be1624fe46b7ab1f7dfb1",
     "semantic_hash": "7e609ed8539be1624fe46b7ab1f7dfb1"
+  },
+  "radar_cartera/laboratory.py": {
+    "mtime": 1785231044.9703395,
+    "ast_hash": "f8e2f2fe2954a45029da4872dd997d4d",
+    "semantic_hash": "f8e2f2fe2954a45029da4872dd997d4d"
+  },
+  "tests/test_fase6.py": {
+    "mtime": 1785231261.0263345,
+    "ast_hash": "02316f961f623ca82bfc47eb5da480ab",
+    "semantic_hash": "02316f961f623ca82bfc47eb5da480ab"
   }
 }
