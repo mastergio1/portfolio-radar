@@ -200,6 +200,45 @@ def underwater_drawdown(retorno: np.ndarray) -> str:
     return _svg("".join(piezas), w, h, "Drawdown bajo el agua")
 
 
+# --------------------------- Frontera eficiente (Zona B, educativa) ---------------------------
+
+def frontera_eficiente(puntos, marcados=None) -> str:
+    """Curva de la frontera eficiente (vol vs retorno) con carteras marcadas.
+    marcados: lista de (nombre, vol, ret). Es una simulacion educativa, no una guia."""
+    if not puntos or len(puntos) < 2:
+        return _placeholder("Frontera: sin dato")
+    marcados = marcados or []
+    w, h = 380, 220
+    pl, pr, pt, pb = 44, 12, 14, 30
+    vols = [p[0] for p in puntos] + [m[1] for m in marcados]
+    rets = [p[1] for p in puntos] + [m[2] for m in marcados]
+    vlo, vhi = min(vols), max(vols)
+    rlo, rhi = min(rets), max(rets)
+    x = lambda v: _lin(v, vlo, vhi, pl, w - pr)
+    y = lambda v: _lin(v, rlo, rhi, h - pb, pt)
+
+    piezas = [_marco(w, h, pl, pr, pt, pb)]
+    # Eje 0% de retorno si esta en rango.
+    if rlo < 0 < rhi:
+        y0 = y(0.0)
+        piezas.append(f'<line x1="{pl}" y1="{y0:.1f}" x2="{w-pr}" y2="{y0:.1f}" stroke="{GRID}" stroke-width="1" stroke-dasharray="3,2"/>')
+    pts = " ".join(f"{x(v):.1f},{y(r):.1f}" for v, r in puntos)
+    piezas.append(f'<polyline points="{pts}" fill="none" stroke="{TEAL}" stroke-width="2"/>')
+
+    col = {"Minima varianza (GMV)": GREEN, "Maxima Sharpe (tangente)": AMBER,
+           "Risk parity (riesgo repartido)": BLUE}
+    for nombre, v, r in marcados:
+        c = col.get(nombre, MUTED)
+        piezas.append(f'<circle cx="{x(v):.1f}" cy="{y(r):.1f}" r="4.5" fill="{c}"/>')
+        corto = nombre.split(" (")[0]
+        piezas.append(f'<text x="{x(v):.1f}" y="{y(r)-8:.1f}" fill="{c}" font-size="8" text-anchor="middle">{_c(corto)}</text>')
+
+    piezas.append(f'<text x="{(pl+w-pr)/2:.0f}" y="{h-6}" fill="{MUTED}" font-size="9" text-anchor="middle">volatilidad anual →</text>')
+    piezas.append(f'<text x="{pl-6}" y="{y(rhi)+3:.1f}" fill="{MUTED}" font-size="9" text-anchor="end">{rhi*100:.0f}%</text>')
+    piezas.append(f'<text x="{pl-6}" y="{y(rlo)+3:.1f}" fill="{MUTED}" font-size="9" text-anchor="end">{rlo*100:.0f}%</text>')
+    return _svg("".join(piezas), w, h, "Frontera eficiente (simulacion educativa)")
+
+
 # --------------------------- Auxiliares ---------------------------
 
 def _marco(w, h, pl, pr, pt, pb) -> str:

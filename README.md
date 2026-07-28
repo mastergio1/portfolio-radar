@@ -135,11 +135,17 @@ python -m pytest tests/ -q
 - **Fase 3 (esta):** shocks, factores y **riesgo cambiario** (7.º eje). ✅
 - **Fase 4:** informe visual HTML — radar de 7 ejes + Monte Carlo, distribución
   con VaR/CVaR, heatmap de correlación, curva de patrimonio y drawdown. ✅
-- **Fase 5 (esta):** capa de redacción / narrativa. ✅ Traduce a lenguaje llano los
-  números y banderas que ya calculó el núcleo (el LLM **no** calcula nada), con un
-  "agente escéptico" que marca lo frágil. Guardarraíles: rechaza lenguaje de consejo
-  y cifras que no estén en el briefing. Con `--llm` la redacta Claude (`claude-opus-5`);
-  sin credenciales usa un narrador determinista por plantillas. El aviso legal va siempre.
+- **Fase 5:** capa de redacción / narrativa. ✅ Traduce a lenguaje llano los números y
+  banderas que ya calculó el núcleo (el LLM **no** calcula nada), con un "agente
+  escéptico". Guardarraíles: rechaza lenguaje de consejo y cifras fuera del briefing.
+  Con `--llm` la redacta Claude (`claude-opus-5`); sin credenciales, plantillas.
+- **Fase 6 (esta):** El Laboratorio (Zona B), optimización **educativa**. ✅ Frontera
+  eficiente (Markowitz), mínima varianza, máx-Sharpe y risk parity, con **Ledoit-Wolf
+  obligatorio** (sin shrinkage no se optimiza). Cada resultado muestra su **fragilidad**
+  (cuánto se reordena la "cartera óptima" ante pequeños cambios en los datos). Kelly y
+  ML quedan **excluidos y documentados**. Es **opt-in** (`--laboratorio`), lleva la
+  etiqueta *"Simulación educativa. No es una recomendación de inversión"* en toda salida
+  y está **detrás de un gate legal** (revisión antes de producción).
 - Fase 6 (v2): "El Laboratorio" (optimización educativa), tras revisión legal.
 
 Las dimensiones que necesitan historia de precios pueden quedar como *baja

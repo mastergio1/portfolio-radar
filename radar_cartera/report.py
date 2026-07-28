@@ -109,6 +109,27 @@ def informe(
     return "\n".join(L)
 
 
+def informe_laboratorio(lab) -> str:
+    """Seccion del Laboratorio (Zona B). Opt-in. Simulacion educativa, no consejo."""
+    L = ["", "=" * 64,
+         "EL LABORATORIO — Zona B (SIMULACION EDUCATIVA, NO ES CONSEJO)",
+         "=" * 64,
+         f">> {lab.aviso}",
+         "Estas carteras son un '¿que pasaria si...?' para entender conceptos, NO una",
+         "instruccion. Covarianza con shrinkage de Ledoit-Wolf obligatorio "
+         f"(intensidad={lab.shrink_intensidad:.2f}).", ""]
+    for o in lab.optimos:
+        L.append(f"- {o.frase}")
+    L += ["", "Excluido a proposito (zona de peligro):"]
+    for k, v in lab.excluidos.items():
+        L.append(f"  · {k}: {v}")
+    L += ["", "Nota: la fragilidad (turnover) mide cuanto se reordena la 'cartera optima'",
+          "ante pequenos cambios en los datos. Turnover alto = solucion poco fiable.",
+          "GATE LEGAL: zona pendiente de revision legal antes de uso en produccion.",
+          f">> {lab.aviso}"]
+    return "\n".join(L)
+
+
 # Alias de compatibilidad (Fases 1-2).
 def informe_fase1(moneda_base, conc, div) -> str:
     return informe(moneda_base, conc, div)

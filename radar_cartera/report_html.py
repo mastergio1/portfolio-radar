@@ -255,12 +255,51 @@ def _panel_narrativa(narrativa) -> str:
     </div>"""
 
 
-def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, **dims) -> str:
+def _panel_laboratorio(lab) -> str:
+    if lab is None:
+        return ""
+    marcados = [(o.nombre, o.vol_anual, o.retorno_anual) for o in lab.optimos]
+    frontera_svg = charts.frontera_eficiente(list(lab.frontera), marcados)
+    filas = ""
+    for o in lab.optimos:
+        top = max(o.pesos, key=o.pesos.get)
+        frag = "—" if o.turnover_medio is None else f"{o.turnover_medio*100:.0f}%"
+        alerta = "frag-alta" if (o.turnover_medio or 0) > 0.25 else "frag-ok"
+        filas += (f"<tr><td>{_c(o.nombre)}</td><td>{o.retorno_anual*100:.1f}%</td>"
+                  f"<td>{o.vol_anual*100:.1f}%</td><td>{o.sharpe:.2f}</td>"
+                  f"<td>{_c(top)} {o.pesos[top]*100:.0f}%</td>"
+                  f'<td class="{alerta}">{frag}</td></tr>')
+    excl = "".join(f"<li><b>{_c(k)}</b>: {_c(v)}</li>" for k, v in lab.excluidos.items())
+    return f"""
+    <div class="lab">
+      <div class="lab-aviso">🧪 EL LABORATORIO · {_c(lab.aviso)}</div>
+      <h2>Optimización educativa (Zona B)</h2>
+      <p class="det-note">Estas carteras son un «¿qué pasaría si…?» para entender conceptos,
+      NO una instrucción. Covarianza con shrinkage de Ledoit-Wolf obligatorio
+      (intensidad {lab.shrink_intensidad:.2f}). La columna <b>fragilidad</b> mide cuánto se
+      reordena la «cartera óptima» ante pequeños cambios en los datos — alta = poco fiable.</p>
+      <div class="detalle-grid">
+        <div class="detbox"><h3>Frontera eficiente (Markowitz)</h3>{frontera_svg}
+          <p class="det-note">Simulación educativa. Cada punto es una cartera; los marcadores
+          son GMV, máx-Sharpe y risk parity. No señala qué comprar.</p></div>
+        <div class="detbox"><h3>Carteras simuladas</h3>
+          <table class="lab-tabla"><thead><tr><th>Cartera</th><th>Ret/año</th><th>Vol</th>
+          <th>Sharpe</th><th>Mayor peso</th><th>Fragilidad</th></tr></thead><tbody>{filas}</tbody></table>
+          <p class="det-note">Excluido a propósito (zona de peligro):</p>
+          <ul class="lab-excl">{excl}</ul>
+          <p class="det-note"><b>Gate legal:</b> zona pendiente de revisión legal antes de uso en producción.</p>
+        </div>
+      </div>
+    </div>"""
+
+
+def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, laboratorio=None, **dims) -> str:
     ejes = _ejes(dims)
     radar = _radar_svg(ejes)
     tarjetas = "".join(_tarjeta(e) for e in ejes)
     narrativa_html = _panel_narrativa(narrativa)
     graficos = _panel_graficos(series, dims)
+    laboratorio_html = _panel_laboratorio(laboratorio)
     detalle = _panel_detalle(dims)
     aviso_largo = _c(AVISO_LARGO).replace("\n", "<br>")
 
@@ -332,6 +371,17 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, *
   .narr-esc summary {{ cursor: pointer; font-size: 12px; font-weight: 600; color: #fbbf24; }}
   .narr-esc ul {{ margin: 8px 0 0 18px; }}
   .narr-esc li {{ font-size: 12px; color: #9fb0c3; margin-bottom: 4px; }}
+  .lab {{ margin-top: 18px; border: 1px dashed #7c5e10; border-radius: 16px; padding: 4px 16px 16px; }}
+  .lab h2 {{ font-size: 13px; color: #8b97a8; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; margin: 10px 0 8px; }}
+  .lab-aviso {{ background: #1a1207; color: #fbbf24; border-radius: 0 0 10px 10px; padding: 6px 12px;
+    font-size: 11.5px; font-weight: 700; margin: 0 -16px 6px; text-align: center; }}
+  .lab-tabla {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }}
+  .lab-tabla th {{ color: #8b97a8; text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid #22304a; }}
+  .lab-tabla td {{ padding: 4px 6px; border-bottom: 1px solid #161f2e; color: #cbd5e1; }}
+  .frag-alta {{ color: #f87171; font-weight: 700; }}
+  .frag-ok {{ color: #34d399; }}
+  .lab-excl {{ margin: 4px 0 0 16px; }}
+  .lab-excl li {{ font-size: 11.5px; color: #9fb0c3; margin-bottom: 3px; }}
   footer {{ margin-top: 22px; padding-top: 14px; border-top: 1px solid #1f2937;
     color: #6b7688; font-size: 11.5px; text-align: center; }}
   @media (max-width: 820px) {{
@@ -366,6 +416,8 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, *
   </div>
 
   {graficos}
+
+  {laboratorio_html}
 
   <div class="detalle">
     <h2>Detalle cuantitativo</h2>

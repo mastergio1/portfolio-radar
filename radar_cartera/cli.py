@@ -41,8 +41,9 @@ from radar_cartera.data import (
     exposicion_por_moneda,
     retornos_cartera,
 )
+from radar_cartera.laboratory import SinShrinkage, laboratorio
 from radar_cartera.narrative import generar_narrativa
-from radar_cartera.report import informe
+from radar_cartera.report import informe, informe_laboratorio
 from radar_cartera.report_html import informe_html
 
 
@@ -79,6 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--html", help="Ruta para escribir el informe visual en HTML")
     p.add_argument("--llm", action="store_true",
                    help="Redacta la narrativa con Claude (si hay credenciales); si no, usa plantillas")
+    p.add_argument("--laboratorio", action="store_true",
+                   help="Zona B: optimizacion EDUCATIVA (frontera, GMV, max-Sharpe, risk parity). "
+                        "No es consejo. Requiere --precios. Pendiente de gate legal.")
     args = p.parse_args(argv)
 
     if not (0.5 < args.confianza < 1.0):
@@ -101,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
 
     div = tail = seq = shocks = factores_res = None
     series = None
+    lab_res = None
+    if args.laboratorio and not args.precios:
+        print("AVISO: --laboratorio requiere --precios; se omite.", file=sys.stderr)
     if not args.precios:
         motivo = "No se entrego CSV de precios (--precios); requiere series de retornos."
         conf = _sin_dato(motivo)
@@ -134,6 +141,12 @@ def main(argv: list[str] | None = None) -> int:
                 "etiquetas": list(ret.df.columns),
                 "proyeccion": proy,
             }
+
+            if args.laboratorio:
+                try:
+                    lab_res = laboratorio(ret.df)
+                except SinShrinkage as e:
+                    print(f"AVISO: Laboratorio (Zona B) no disponible: {e}", file=sys.stderr)
         except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
             conf = _sin_dato(str(e))
             div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({e}).")
@@ -145,10 +158,13 @@ def main(argv: list[str] | None = None) -> int:
     dims = dict(conc=conc, div=div, tail=tail, shocks=shocks, seq=seq, factores=factores_res, cur=cur)
     narrativa = generar_narrativa(cartera.moneda_base, dims, usar_llm=args.llm)
     print(informe(cartera.moneda_base, narrativa=narrativa, **dims))
+    if lab_res is not None:
+        print(informe_laboratorio(lab_res))
 
     if args.html:
         with open(args.html, "w", encoding="utf-8") as f:
-            f.write(informe_html(cartera.moneda_base, series=series, narrativa=narrativa, **dims))
+            f.write(informe_html(cartera.moneda_base, series=series, narrativa=narrativa,
+                                 laboratorio=lab_res, **dims))
         print(f"\n[informe visual escrito en {args.html}]", file=sys.stderr)
 
     return 0
