@@ -22,20 +22,14 @@ python3 -m pip install --quiet anthropic || echo "[session-start] anthropic no i
 echo 'export PYTHONPATH="."' >> "$CLAUDE_ENV_FILE"
 
 # ---------------------------------------------------------------------------
-# graphify (opcional) — grafo de conocimiento del codebase para asistentes IA.
-# PENDIENTE: pegar el comando de instalacion oficial del README de graphify.
-#   https://graphify.net/  ·  https://github.com/safishamsi/graphify
-# Cuando se conozca el comando exacto, descomentar y ajustar. Ejemplo del patron
-# habitual de un skill de Claude Code (NO confirmado — reemplazar por el real):
-#
-#   if ! command -v graphify >/dev/null 2>&1; then
-#     echo "[session-start] Instalando graphify..."
-#     # <comando de instalacion oficial aqui>
-#   fi
-#   graphify build .   # construir/actualizar el grafo del proyecto
-#
-# Se deja desactivado a proposito: no ejecutamos comandos de terceros sin
-# verificar el paso oficial, para no dejar un hook roto o inseguro.
+# graphify — grafo de conocimiento del codebase para asistentes IA.
+#   https://github.com/safishamsi/graphify  (paquete PyPI: graphifyy; CLI: graphify)
+# Instala el skill /graphify en ~/.claude/skills/ en cada sesion web. Todo local,
+# sin API key. Se envuelve en '|| echo' para que un fallo aqui no rompa la sesion.
+echo "[session-start] Instalando skill graphify..."
+python3 -m pip install --quiet graphifyy && graphify install --platform claude \
+  || echo "[session-start] graphify no instalado (opcional; el resto funciona igual)"
+# Para construir/actualizar el grafo, en la sesion escribe:  /graphify .
 # ---------------------------------------------------------------------------
 
 echo "[session-start] Listo. Deps instaladas; PYTHONPATH=. configurado."
