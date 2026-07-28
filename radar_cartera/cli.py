@@ -41,6 +41,7 @@ from radar_cartera.data import (
     exposicion_por_moneda,
     retornos_cartera,
 )
+from radar_cartera.narrative import generar_narrativa
 from radar_cartera.report import informe
 from radar_cartera.report_html import informe_html
 
@@ -76,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--retiro-mensual", type=float, default=0.0,
                    help="Retiro mensual en moneda base para medir sequence-of-returns risk")
     p.add_argument("--html", help="Ruta para escribir el informe visual en HTML")
+    p.add_argument("--llm", action="store_true",
+                   help="Redacta la narrativa con Claude (si hay credenciales); si no, usa plantillas")
     args = p.parse_args(argv)
 
     if not (0.5 < args.confianza < 1.0):
@@ -140,11 +143,12 @@ def main(argv: list[str] | None = None) -> int:
             factores_res = factor_exposure.ResultadoFactores(confianza=conf, banda=conf.etiqueta, frase=f"Exposicion a factores: sin dato ({e}).")
 
     dims = dict(conc=conc, div=div, tail=tail, shocks=shocks, seq=seq, factores=factores_res, cur=cur)
-    print(informe(cartera.moneda_base, **dims))
+    narrativa = generar_narrativa(cartera.moneda_base, dims, usar_llm=args.llm)
+    print(informe(cartera.moneda_base, narrativa=narrativa, **dims))
 
     if args.html:
         with open(args.html, "w", encoding="utf-8") as f:
-            f.write(informe_html(cartera.moneda_base, series=series, **dims))
+            f.write(informe_html(cartera.moneda_base, series=series, narrativa=narrativa, **dims))
         print(f"\n[informe visual escrito en {args.html}]", file=sys.stderr)
 
     return 0

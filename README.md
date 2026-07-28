@@ -133,10 +133,13 @@ python -m pytest tests/ -q
 - **Fase 1:** entrada + Concentración + Diversificación real. ✅
 - **Fase 2:** riesgo de cola y de secuencia (VaR/CVaR, Monte Carlo, drawdowns). ✅
 - **Fase 3 (esta):** shocks, factores y **riesgo cambiario** (7.º eje). ✅
-- **Fase 4 (esta):** informe visual HTML — radar de 7 ejes + Monte Carlo, distribución
-  con VaR/CVaR, heatmap de correlación, curva de patrimonio y drawdown. ✅ La narrativa
-  por LLM queda para la Fase 5.
-- Fase 5 (v2): capa de redacción con LLM (sin cálculo).
+- **Fase 4:** informe visual HTML — radar de 7 ejes + Monte Carlo, distribución
+  con VaR/CVaR, heatmap de correlación, curva de patrimonio y drawdown. ✅
+- **Fase 5 (esta):** capa de redacción / narrativa. ✅ Traduce a lenguaje llano los
+  números y banderas que ya calculó el núcleo (el LLM **no** calcula nada), con un
+  "agente escéptico" que marca lo frágil. Guardarraíles: rechaza lenguaje de consejo
+  y cifras que no estén en el briefing. Con `--llm` la redacta Claude (`claude-opus-5`);
+  sin credenciales usa un narrador determinista por plantillas. El aviso legal va siempre.
 - Fase 6 (v2): "El Laboratorio" (optimización educativa), tras revisión legal.
 
 Las dimensiones que necesitan historia de precios pueden quedar como *baja

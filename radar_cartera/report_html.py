@@ -239,10 +239,27 @@ def _panel_graficos(series: dict | None, dims: dict) -> str:
     return f'<div class="graficos"><h2>Análisis visual</h2><div class="detalle-grid">{"".join(bloques)}</div></div>'
 
 
-def informe_html(moneda_base: str, series: dict | None = None, **dims) -> str:
+def _panel_narrativa(narrativa) -> str:
+    if narrativa is None:
+        return ""
+    esc = "".join(f"<li>{_c(p)}</li>" for p in narrativa.esceptico)
+    fuente = f'<span class="narr-fuente">redacción: {_c(narrativa.fuente)}</span>' if narrativa.fuente else ""
+    return f"""
+    <div class="narrativa">
+      <div class="narr-head"><h2>En lenguaje simple</h2>{fuente}</div>
+      <p class="narr-titular">{_c(narrativa.titular)}</p>
+      <p class="narr-resumen">{_c(narrativa.resumen)}</p>
+      <details class="narr-esc"><summary>El escéptico · dónde el análisis es frágil</summary>
+        <ul>{esc}</ul>
+      </details>
+    </div>"""
+
+
+def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, **dims) -> str:
     ejes = _ejes(dims)
     radar = _radar_svg(ejes)
     tarjetas = "".join(_tarjeta(e) for e in ejes)
+    narrativa_html = _panel_narrativa(narrativa)
     graficos = _panel_graficos(series, dims)
     detalle = _panel_detalle(dims)
     aviso_largo = _c(AVISO_LARGO).replace("\n", "<br>")
@@ -304,6 +321,17 @@ def informe_html(moneda_base: str, series: dict | None = None, **dims) -> str:
   .mb-track {{ flex: 1; height: 10px; background: #0e1420; border-radius: 5px; overflow: hidden; }}
   .mb-fill {{ height: 100%; border-radius: 5px; }}
   .mb-val {{ width: 62px; text-align: right; color: #cbd5e1; font-variant-numeric: tabular-nums; }}
+  .narrativa {{ background: linear-gradient(180deg,#101a2b,#131926); border: 1px solid #22304a;
+    border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }}
+  .narr-head {{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }}
+  .narr-head h2 {{ font-size: 13px; color: #2dd4bf; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }}
+  .narr-fuente {{ font-size: 11px; color: #6b7688; }}
+  .narr-titular {{ font-size: 16px; font-weight: 650; margin: 8px 0 6px; color: #e5e9f0; }}
+  .narr-resumen {{ font-size: 13.5px; color: #c3ccd9; }}
+  .narr-esc {{ margin-top: 10px; }}
+  .narr-esc summary {{ cursor: pointer; font-size: 12px; font-weight: 600; color: #fbbf24; }}
+  .narr-esc ul {{ margin: 8px 0 0 18px; }}
+  .narr-esc li {{ font-size: 12px; color: #9fb0c3; margin-bottom: 4px; }}
   footer {{ margin-top: 22px; padding-top: 14px; border-top: 1px solid #1f2937;
     color: #6b7688; font-size: 11.5px; text-align: center; }}
   @media (max-width: 820px) {{
@@ -323,6 +351,8 @@ def informe_html(moneda_base: str, series: dict | None = None, **dims) -> str:
     </div>
     <span class="badge">7 ejes diagnósticos</span>
   </header>
+
+  {narrativa_html}
 
   <div class="top">
     <div class="radar-panel">

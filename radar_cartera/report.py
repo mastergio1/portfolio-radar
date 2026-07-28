@@ -45,10 +45,19 @@ def informe(
     seq: ResultadoRiesgoSecuencia | None = None,
     factores: ResultadoFactores | None = None,
     cur: ResultadoRiesgoCambiario | None = None,
+    narrativa=None,
 ) -> str:
     L: list[str] = [banner(), "", "RADAR DE CARTERA — Informe (Fases 1-3)",
-                    f"Moneda base: {moneda_base}", "",
-                    "EJES DE RIESGO (mayor = mas riesgo)", "-" * 64]
+                    f"Moneda base: {moneda_base}", ""]
+
+    if narrativa is not None:
+        L += ["EN LENGUAJE SIMPLE" + (f"  (redaccion: {narrativa.fuente})" if narrativa.fuente else ""),
+              "-" * 64, narrativa.titular, "", narrativa.resumen, "",
+              "El esceptico (donde el analisis es fragil):"]
+        L += [f"  - {p}" for p in narrativa.esceptico]
+        L += [""]
+
+    L += ["EJES DE RIESGO (mayor = mas riesgo)", "-" * 64]
 
     L += _eje(1, "Concentracion", conc.banda, conc.score_0_100, conc.confianza, conc.frase)
     L += _eje(2, "Diversificacion real", div.banda, div.score_0_100, div.confianza, div.frase)
