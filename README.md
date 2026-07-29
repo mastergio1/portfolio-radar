@@ -20,12 +20,31 @@ print(f"{len(bars)} barras vía {provider}; último cierre {bars[-1].close}")
 Los tickers se traducen a la convención de cada proveedor automáticamente
 (`IBM` → `ibm.us` en Stooq, `AAPL` en Alpha Vantage).
 
+## CLI
+
+```bash
+python -m portfolio_radar AAPL IBM QQQ BTC/USD --days 30
+python -m portfolio_radar AAPL --provider stooq --verbose
+```
+
 ## Proveedores
 
-| Proveedor | Clave | Notas |
-|---|---|---|
-| **Stooq** | no requiere | CSV gratuito. Resuelve su desafío anti-bot de proof-of-work. Bloquea IPs de centros de datos. |
-| **Alpha Vantage** | opcional | API JSON documentada. Funciona desde redes de nube. |
+Se intentan en este orden; el primero que pueda servir la petición gana.
+
+| Proveedor | Clave | Cuota gratuita | Cobertura |
+|---|---|---|---|
+| **Stooq** | no requiere | sin límite | Amplia (incl. Europa, índices). Bloquea IPs de centros de datos. |
+| **Twelve Data** | opcional | ~800/día | Acciones, ETFs, índices, divisas, cripto, internacional. |
+| **Alpha Vantage** | opcional | ~25/día | Acciones y ETFs. |
+
+```bash
+export TWELVEDATA_API_KEY=tu_clave      # recomendado
+export ALPHAVANTAGE_API_KEY=tu_clave
+```
+
+Sin claves, las de tipo `demo` incorporadas cubren unos pocos símbolos de
+muestra (`AAPL`, `QQQ`, `BTC/USD`, `EUR/USD` en Twelve Data; `IBM`, `MSFT` en
+Alpha Vantage), suficiente para que los tests corran sin credenciales.
 
 ### Stooq
 
@@ -40,18 +59,19 @@ nube**. Con una IP bloqueada el desafío se resuelve correctamente (`/__verify`
 devuelve `ok` y entrega la cookie `auth`), pero el endpoint CSV responde con
 `Access denied` o con una página HTML señuelo. El cliente detecta ambos casos y
 lanza `StooqAccessDenied`, que `MarketData` trata como "prueba el siguiente
-proveedor". Desde una IP residencial, Stooq funciona y se usa como primera
-opción por no requerir clave ni tener cuota.
+proveedor".
 
-### Alpha Vantage
-
-Funciona desde cualquier red. La clave `demo` incorporada solo sirve unos
-símbolos de muestra (`IBM`, `MSFT`); para cualquier otro ticker consigue una
-clave gratuita y expórtala:
+Ese bloqueo es una decisión de acceso de Stooq y el proyecto no intenta
+esquivarla. La vía soportada es simplemente ejecutar el código desde una red
+que Stooq sí atiende — típicamente tu propia máquina:
 
 ```bash
-export ALPHAVANTAGE_API_KEY=tu_clave
+python -m portfolio_radar AAPL MSFT --provider stooq --verbose
 ```
+
+Ahí Stooq funciona sin clave ni cuota, y por eso encabeza la cadena. En CI o en
+servidores en la nube, la cadena cae a Twelve Data o Alpha Vantage sin que
+tengas que cambiar nada.
 
 ## Tests
 

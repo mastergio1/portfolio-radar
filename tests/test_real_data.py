@@ -29,10 +29,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from portfolio_radar import Bar, MarketData  # noqa: E402
 
-SYMBOLS = os.environ.get("RADAR_TEST_SYMBOLS", "IBM,MSFT").split(",")
+# Defaults span equities, an ETF, crypto and forex, and are chosen to be
+# reachable with the providers' built-in demo keys (no credentials needed).
+SYMBOLS = os.environ.get(
+    "RADAR_TEST_SYMBOLS", "AAPL,IBM,QQQ,BTC/USD,EUR/USD"
+).split(",")
 
 # Markets can be closed for long weekends/holidays, so "fresh" allows slack.
 MAX_STALENESS = timedelta(days=7)
+
+# Providers timestamp bars in the exchange's timezone, which for 24h markets
+# (forex, crypto) can already be on tomorrow's date relative to local time.
+MAX_LOOKAHEAD = timedelta(days=1)
 
 
 class RealMarketDataTest(unittest.TestCase):
@@ -49,7 +57,7 @@ class RealMarketDataTest(unittest.TestCase):
         for symbol, (bars, provider) in self.fetched.items():
             with self.subTest(symbol=symbol):
                 self.assertGreater(len(bars), 0, f"no bars for {symbol}")
-                self.assertIn(provider, {"stooq", "alphavantage"})
+                self.assertIn(provider, {"stooq", "twelvedata", "alphavantage"})
 
     def test_data_is_recent(self) -> None:
         for symbol, (bars, _) in self.fetched.items():
@@ -61,7 +69,9 @@ class RealMarketDataTest(unittest.TestCase):
                     f"{symbol}: latest bar {latest} is stale",
                 )
                 self.assertLessEqual(
-                    latest, date.today(), f"{symbol}: bar dated in the future"
+                    latest,
+                    date.today() + MAX_LOOKAHEAD,
+                    f"{symbol}: bar dated implausibly far in the future",
                 )
 
     def test_bars_are_internally_consistent(self) -> None:

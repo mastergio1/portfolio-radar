@@ -13,6 +13,7 @@ from datetime import date
 from .alphavantage import AlphaVantageClient
 from .models import Bar, MarketDataError, ProviderUnavailable
 from .stooq import StooqClient
+from .twelvedata import TwelveDataClient
 
 
 class MarketData:
@@ -20,8 +21,10 @@ class MarketData:
 
     def __init__(self, providers: list | None = None) -> None:
         # Stooq first: no API key and no request quota when reachable.
+        # Twelve Data next: broadest coverage and the largest free quota.
         self.providers = providers if providers is not None else [
             StooqClient(),
+            TwelveDataClient(),
             AlphaVantageClient(),
         ]
 
@@ -59,6 +62,9 @@ class MarketData:
         Stooq suffixes US tickers with ``.us``; Alpha Vantage uses the bare
         ticker. Symbols that already carry a suffix are passed through.
         """
+        # Pairs like BTC/USD are provider-specific already; pass them through.
+        if "/" in symbol:
+            return symbol.upper()
         if provider_name == "stooq":
             return symbol if "." in symbol or symbol.startswith("^") else f"{symbol.lower()}.us"
         if "." in symbol and symbol.lower().endswith(".us"):

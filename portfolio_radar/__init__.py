@@ -9,6 +9,7 @@ from .stooq import (
     StooqClient,
     StooqError,
 )
+from .twelvedata import TwelveDataClient
 
 __all__ = [
     "Bar",
@@ -16,6 +17,7 @@ __all__ = [
     "MarketDataError",
     "ProviderUnavailable",
     "AlphaVantageClient",
+    "TwelveDataClient",
     "StooqClient",
     "StooqError",
     "StooqAccessDenied",
