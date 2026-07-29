@@ -1,0 +1,80 @@
+"""Offline unit tests for the Stooq client internals.
+
+These do not touch the network. They verify the two pieces that must be exactly
+right for the real-data integration to work: the proof-of-work solver (must
+match the browser's SHA-256 check) and the daily-CSV parser (must handle
+Stooq's real end-of-day CSV layout).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from portfolio_radar.stooq import Bar, StooqClient, _solve_proof_of_work  # noqa: E402
+
+# A representative slice of Stooq's real daily CSV format for aapl.us.
+SAMPLE_CSV = (
+    "Date,Open,High,Low,Close,Volume\n"
+    "2024-01-02,187.15,188.44,183.885,185.64,82488700\n"
+    "2024-01-03,184.22,185.88,183.43,184.25,58414500\n"
+    "2024-01-04,182.15,183.0872,180.88,181.91,71983600\n"
+)
+
+
+class ProofOfWorkTest(unittest.TestCase):
+    def test_solution_matches_browser_check(self) -> None:
+        c = "AAAAAtest-challenge-token"
+        difficulty = 3
+        n = _solve_proof_of_work(c, difficulty, max_iterations=5_000_000)
+        digest = hashlib.sha256(f"{c}{n}".encode()).hexdigest()
+        self.assertTrue(digest.startswith("0" * difficulty))
+
+    def test_finds_smallest_solution(self) -> None:
+        c = "another-token"
+        difficulty = 2
+        n = _solve_proof_of_work(c, difficulty, max_iterations=5_000_000)
+        for smaller in range(n):
+            digest = hashlib.sha256(f"{c}{smaller}".encode()).hexdigest()
+            self.assertFalse(digest.startswith("0" * difficulty))
+
+
+class DailyCsvParsingTest(unittest.TestCase):
+    def test_parses_all_rows(self) -> None:
+        bars = list(StooqClient._parse_daily_csv(SAMPLE_CSV, "aapl.us"))
+        self.assertEqual(len(bars), 3)
+
+    def test_field_mapping(self) -> None:
+        first = next(iter(StooqClient._parse_daily_csv(SAMPLE_CSV, "aapl.us")))
+        self.assertEqual(
+            first,
+            Bar(
+                date=date(2024, 1, 2),
+                open=187.15,
+                high=188.44,
+                low=183.885,
+                close=185.64,
+                volume=82488700.0,
+            ),
+        )
+
+    def test_bars_are_internally_consistent(self) -> None:
+        for bar in StooqClient._parse_daily_csv(SAMPLE_CSV, "aapl.us"):
+            self.assertTrue(bar.is_valid, bar)
+
+    def test_missing_volume_is_none(self) -> None:
+        csv_text = (
+            "Date,Open,High,Low,Close,Volume\n"
+            "2024-01-02,10,11,9,10.5,\n"
+        )
+        bar = next(iter(StooqClient._parse_daily_csv(csv_text, "x.us")))
+        self.assertIsNone(bar.volume)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
