@@ -139,7 +139,11 @@ python -m pytest tests/ -q
   banderas que ya calculó el núcleo (el LLM **no** calcula nada), con un "agente
   escéptico". Guardarraíles: rechaza lenguaje de consejo y cifras fuera del briefing.
   Con `--llm` la redacta Claude (`claude-opus-5`); sin credenciales, plantillas.
-- **Fase 6 (esta):** El Laboratorio (Zona B), optimización **educativa**. ✅ Frontera
+- **Packs de mercado + Fase 0:** el núcleo es universal; lo local (fuente de datos,
+  factores, nota regulatoria) va en packs enchufables. La **Fase 0 (licencia de datos)**
+  está encodada como gate bloqueante: un pack real sin licencia verificada no se puede
+  usar (`--pack`, ver `PACKS.md`). ✅ El pack sintético de prueba está incluido.
+- **Fase 6:** El Laboratorio (Zona B), optimización **educativa**. ✅ Frontera
   eficiente (Markowitz), mínima varianza, máx-Sharpe y risk parity, con **Ledoit-Wolf
   obligatorio** (sin shrinkage no se optimiza). Cada resultado muestra su **fragilidad**
   (cuánto se reordena la "cartera óptima" ante pequeños cambios en los datos). Kelly y

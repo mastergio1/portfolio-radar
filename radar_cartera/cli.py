@@ -42,6 +42,7 @@ from radar_cartera.data import (
     retornos_cartera,
 )
 from radar_cartera.laboratory import SinShrinkage, laboratorio
+from radar_cartera.packs import Fase0NoSuperada, encabezado_pack, obtener_pack
 from radar_cartera.narrative import generar_narrativa
 from radar_cartera.report import informe, informe_laboratorio
 from radar_cartera.report_html import informe_html
@@ -70,7 +71,9 @@ def main(argv: list[str] | None = None) -> int:
         description="Radar de Cartera (Fases 1-3). DIAGNOSTICO EDUCATIVO, NO consejo de inversion.",
     )
     p.add_argument("--cartera", required=True, help="CSV con columnas instrumento, monto [, moneda]")
-    p.add_argument("--moneda-base", required=True, help="Moneda base, p. ej. CLP")
+    p.add_argument("--moneda-base", help="Moneda base, p. ej. CLP (si no, la del --pack)")
+    p.add_argument("--pack", help="Pack de mercado (fuente + nota regulatoria + Fase 0). "
+                                  "Ej: sintetico. Ver radar_cartera.packs.packs_disponibles()")
     p.add_argument("--precios", help="CSV de precios (fecha + una columna por instrumento)")
     p.add_argument("--factores", help="CSV de factores en retornos (fecha + columnas de factores)")
     p.add_argument("--fx", help="Tipos de cambio spot a la base, p. ej. USD=950,EUR=1050")
@@ -89,8 +92,25 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: --confianza debe estar entre 0.5 y 1.0", file=sys.stderr)
         return 2
 
+    # Pack de mercado (opcional): Fase 0 bloqueante + nota regulatoria + moneda base.
+    pack = None
+    if args.pack:
+        try:
+            pack = obtener_pack(args.pack)
+            pack.verificar_fase0()      # bloquea si la licencia no esta verificada
+        except KeyError as e:
+            print(f"ERROR: {e}", file=sys.stderr)
+            return 2
+        except Fase0NoSuperada as e:
+            print(f"FASE 0 (BLOQUEANTE): {e}", file=sys.stderr)
+            return 3
+    moneda_base = args.moneda_base or (pack.moneda_base if pack else None)
+    if not moneda_base:
+        print("ERROR: falta --moneda-base (o --pack para tomarla del pack).", file=sys.stderr)
+        return 2
+
     try:
-        cartera = cargar_cartera(args.cartera, args.moneda_base)
+        cartera = cargar_cartera(args.cartera, moneda_base)
         fx = _parse_fx(args.fx)
         pesos = cartera.pesos(fx)
         capital_base = float(cartera.montos_en_base(fx).sum())
@@ -157,6 +177,9 @@ def main(argv: list[str] | None = None) -> int:
 
     dims = dict(conc=conc, div=div, tail=tail, shocks=shocks, seq=seq, factores=factores_res, cur=cur)
     narrativa = generar_narrativa(cartera.moneda_base, dims, usar_llm=args.llm)
+    if pack is not None:
+        print(encabezado_pack(pack))
+        print()
     print(informe(cartera.moneda_base, narrativa=narrativa, **dims))
     if lab_res is not None:
         print(informe_laboratorio(lab_res))
