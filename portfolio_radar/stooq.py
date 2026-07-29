@@ -21,11 +21,12 @@ import csv
 import hashlib
 import io
 import re
-from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Iterable
 
 import requests
+
+from .models import Bar, MarketDataError, ProviderUnavailable
 
 STOOQ_ORIGIN = "https://stooq.com"
 
@@ -45,7 +46,7 @@ _CHALLENGE_D = re.compile(r",d=(\d+)")
 _ACCESS_DENIED = ("Access denied", "Odmowa dostępu")
 
 
-class StooqError(RuntimeError):
+class StooqError(MarketDataError):
     """Base class for all Stooq client errors."""
 
 
@@ -53,34 +54,14 @@ class StooqChallengeError(StooqError):
     """The anti-bot proof-of-work challenge could not be solved/cleared."""
 
 
-class StooqAccessDenied(StooqError):
+class StooqAccessDenied(StooqError, ProviderUnavailable):
     """Stooq denied the request after the challenge was cleared.
 
     This is typically an IP/network-level block on Stooq's side (data-center
     or cloud egress addresses are commonly blocked for bulk downloads), not a
-    problem with the symbol or the request itself.
+    problem with the symbol or the request itself. It is a
+    :class:`ProviderUnavailable`, so callers can fall back to another provider.
     """
-
-
-@dataclass(frozen=True)
-class Bar:
-    """A single end-of-day OHLCV observation."""
-
-    date: date
-    open: float
-    high: float
-    low: float
-    close: float
-    volume: float | None
-
-    @property
-    def is_valid(self) -> bool:
-        """True when the OHLC relationships are internally consistent."""
-        return (
-            self.low <= self.open <= self.high
-            and self.low <= self.close <= self.high
-            and self.low <= self.high
-        )
 
 
 def _solve_proof_of_work(c: str, difficulty: int, max_iterations: int) -> int:
@@ -98,6 +79,8 @@ def _solve_proof_of_work(c: str, difficulty: int, max_iterations: int) -> int:
 
 class StooqClient:
     """Fetches real end-of-day data from Stooq, clearing the PoW challenge."""
+
+    name = "stooq"
 
     def __init__(
         self,

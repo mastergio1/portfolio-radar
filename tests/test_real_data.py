@@ -1,0 +1,136 @@
+"""Integration test against live market data.
+
+This test is *not* mocked: it pulls real end-of-day OHLCV through
+:class:`MarketData`, which tries Stooq first and falls back to Alpha Vantage
+when Stooq is unreachable from the current network.
+
+Run it directly::
+
+    python -m tests.test_real_data
+
+or via unittest::
+
+    python -m unittest tests.test_real_data -v
+
+Symbols default to those served by Alpha Vantage's ``demo`` key so the test
+works with no credentials. Set ``ALPHAVANTAGE_API_KEY`` (free) and
+``RADAR_TEST_SYMBOLS`` to exercise any other tickers.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from portfolio_radar import Bar, MarketData  # noqa: E402
+
+SYMBOLS = os.environ.get("RADAR_TEST_SYMBOLS", "IBM,MSFT").split(",")
+
+# Markets can be closed for long weekends/holidays, so "fresh" allows slack.
+MAX_STALENESS = timedelta(days=7)
+
+
+class RealMarketDataTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.market = MarketData()
+        cls.fetched: dict[str, tuple[list[Bar], str]] = {}
+        for symbol in SYMBOLS:
+            cls.fetched[symbol] = cls.market.daily(
+                symbol, start=date.today() - timedelta(days=30)
+            )
+
+    def test_returns_bars_for_every_symbol(self) -> None:
+        for symbol, (bars, provider) in self.fetched.items():
+            with self.subTest(symbol=symbol):
+                self.assertGreater(len(bars), 0, f"no bars for {symbol}")
+                self.assertIn(provider, {"stooq", "alphavantage"})
+
+    def test_data_is_recent(self) -> None:
+        for symbol, (bars, _) in self.fetched.items():
+            with self.subTest(symbol=symbol):
+                latest = max(b.date for b in bars)
+                self.assertGreaterEqual(
+                    latest,
+                    date.today() - MAX_STALENESS,
+                    f"{symbol}: latest bar {latest} is stale",
+                )
+                self.assertLessEqual(
+                    latest, date.today(), f"{symbol}: bar dated in the future"
+                )
+
+    def test_bars_are_internally_consistent(self) -> None:
+        for symbol, (bars, _) in self.fetched.items():
+            for bar in bars:
+                with self.subTest(symbol=symbol, day=bar.date):
+                    self.assertTrue(bar.is_valid, f"OHLC inconsistency: {bar}")
+                    self.assertGreater(bar.close, 0.0)
+                    if bar.volume is not None:
+                        self.assertGreaterEqual(bar.volume, 0.0)
+
+    def test_dates_are_sorted_and_unique(self) -> None:
+        for symbol, (bars, _) in self.fetched.items():
+            with self.subTest(symbol=symbol):
+                dates = [b.date for b in bars]
+                self.assertEqual(dates, sorted(dates), "dates must be ascending")
+                self.assertEqual(len(dates), len(set(dates)), "dates must be unique")
+
+    def test_date_range_is_respected(self) -> None:
+        cutoff = date.today() - timedelta(days=30)
+        for symbol, (bars, _) in self.fetched.items():
+            with self.subTest(symbol=symbol):
+                self.assertTrue(
+                    all(b.date >= cutoff for b in bars),
+                    f"{symbol}: bars returned before requested start",
+                )
+
+    def test_prices_move_but_stay_plausible(self) -> None:
+        """Real series vary day to day without absurd single-day jumps."""
+        for symbol, (bars, _) in self.fetched.items():
+            if len(bars) < 3:
+                continue
+            closes = [b.close for b in bars]
+            with self.subTest(symbol=symbol):
+                self.assertGreater(
+                    len(set(closes)), 1, f"{symbol}: closes are all identical"
+                )
+                for prev, curr in zip(bars, bars[1:]):
+                    move = abs(curr.close - prev.close) / prev.close
+                    self.assertLess(
+                        move, 0.5, f"{symbol}: implausible {move:.0%} move on {curr.date}"
+                    )
+
+
+def _main() -> int:
+    print("Fetching REAL end-of-day market data ...\n")
+    market = MarketData()
+    for symbol in SYMBOLS:
+        try:
+            bars, provider = market.daily(
+                symbol, start=date.today() - timedelta(days=10)
+            )
+        except Exception as exc:  # noqa: BLE001 - surface the full reason
+            print(f"  {symbol:6s} FAILED via all providers:\n    {exc}\n")
+            continue
+        last = bars[-1]
+        vol = f"{last.volume:,.0f}" if last.volume is not None else "n/a"
+        print(
+            f"  {symbol:6s} via {provider:13s} {len(bars):2d} bars | "
+            f"last {last.date}  O={last.open} H={last.high} "
+            f"L={last.low} C={last.close} V={vol}"
+        )
+
+    print("\nRunning assertion suite:\n")
+    result = unittest.TextTestRunner(verbosity=2).run(
+        unittest.TestLoader().loadTestsFromTestCase(RealMarketDataTest)
+    )
+    return 0 if result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
