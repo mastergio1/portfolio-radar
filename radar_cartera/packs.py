@@ -62,6 +62,9 @@ class Pack:
     licencia: Licencia
     nota_regulatoria: NotaRegulatoria
     es_sintetico: bool = False
+    # Suscripción: si es "pago", la web exige un usuario con plan de pago para usarlo.
+    # Es distinto de la Fase 0 (Fase 0 = dato con licencia; plan = usuario habilitado).
+    requiere_plan: str | None = None
     # Loader de precios opcional: (tickers, desde, hasta) -> DataFrame (fecha x ticker).
     cargar_precios: Callable | None = field(default=None, compare=False)
     # Loader de series FX opcional: (monedas, desde, hasta) -> dict moneda -> Series.

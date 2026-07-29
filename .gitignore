@@ -11,3 +11,7 @@ graphify-out/.graphify_python
 graphify-out/.graphify_root
 graphify-out/cache/
 graphify-out/cost.json
+
+# Base de datos local de la web (usuarios/historial)
+radar.db
+*.db

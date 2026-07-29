@@ -12,14 +12,25 @@ necesita. Para levantar la web:  pip install flask  &&  python -m radar_cartera.
 from __future__ import annotations
 
 import io
+import os
 
-from flask import Flask, Response, request
+from flask import Flask, Response, redirect, request, session, url_for
 
 from radar_cartera.engine import ErrorParametros, ParametrosAnalisis, analizar, parse_fx
 from radar_cartera.packs import Fase0NoSuperada, encabezado_pack, obtener_pack, packs_disponibles
+from radar_cartera.report_html import _ejes
 from radar_cartera.report_html import informe_html
+from radar_cartera.storage import Almacen, ErrorAlmacen
 
 MAX_MB = 8   # tope de subida por peticion (seguridad; una cartera CSV es diminuta)
+
+
+def _resumen_ejes(res) -> list[dict]:
+    """Resumen compacto de las 7 dimensiones para guardar en el historial."""
+    return [
+        {"num": e["num"], "nombre": e["nombre"], "banda": e["banda"], "score": e["score"]}
+        for e in _ejes(res.dims)
+    ]
 
 
 def _buffer(archivo) -> io.BytesIO | None:
@@ -87,7 +98,63 @@ _ESTILO = """
     border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .overlay-txt { color: #9fb0c3; font-size: 13.5px; }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 16px; font-size: 13px; flex-wrap: wrap; }
+  nav .brand { font-weight: 700; font-size: 15px; }
+  nav .brand span { color: #2dd4bf; }
+  nav .links { display: flex; align-items: center; gap: 14px; }
+  nav .who { color: #8b97a8; }
+  nav .plan { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+  nav .plan.gratis { color: #8b97a8; border-color: #2c3b57; }
+  nav .plan.pago { color: #2dd4bf; border-color: #2dd4bf66; background: #12332e; }
+  .card-form { background: #131926; border: 1px solid #1f2937; border-radius: 16px;
+    padding: 22px; max-width: 420px; margin: 0 auto; }
+  .card-form h2 { font-size: 18px; margin-bottom: 4px; }
+  .card-form p.mut { color: #8b97a8; font-size: 12.5px; margin-bottom: 16px; }
+  .ok { background: #0f2a1c; border: 1px solid #1f7c4a; border-radius: 12px; padding: 12px 16px;
+    color: #86efac; font-size: 13px; margin-bottom: 16px; }
+  table.hist { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.hist th { text-align: left; color: #8b97a8; font-weight: 600; padding: 8px 6px;
+    border-bottom: 1px solid #22304a; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.hist td { padding: 9px 6px; border-bottom: 1px solid #161f2e; color: #cbd5e1; vertical-align: top; }
+  .pill { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid;
+    text-transform: uppercase; letter-spacing: .3px; }
+  .pill.alto { color: #f87171; border-color: #7c2230; background: #2a1214; }
+  .pill.medio { color: #fbbf24; border-color: #7c5e10; background: #1a1207; }
+  .pill.bajo { color: #34d399; border-color: #1f7c4a; background: #0f2a1c; }
+  .pill.sin { color: #8b97a8; border-color: #2c3b57; }
+  .vacio { color: #8b97a8; font-size: 13px; text-align: center; padding: 30px; }
 """
+
+
+def _plan_badge(usuario) -> str:
+    cls = "pago" if usuario.es_pago else "gratis"
+    return f'<span class="plan {cls}">{usuario.plan}</span>'
+
+
+def _nav(usuario) -> str:
+    """Barra superior con el estado de sesión."""
+    marca = '<a href="/" class="brand">Radar de <span>Cartera</span></a>'
+    if usuario is None:
+        derecha = ('<div class="links"><a href="/login">Entrar</a>'
+                   '<a href="/registro">Crear cuenta</a></div>')
+    else:
+        derecha = (f'<div class="links"><span class="who">{_e(usuario.email)}</span>'
+                   f'{_plan_badge(usuario)}<a href="/historial">Historial</a>'
+                   f'<a href="/logout">Salir</a></div>')
+    return f"<nav>{marca}{derecha}</nav>"
+
+
+def _e(t: str) -> str:
+    """Escape mínimo para texto que va al HTML."""
+    return (str(t).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _banda_cls(banda: str) -> str:
+    b = (banda or "").lower()
+    return b if b in ("alto", "medio", "bajo") else "sin"
 
 
 def _dropzone(name: str, texto: str, requerido: bool = False) -> str:
@@ -140,12 +207,13 @@ def _opciones_pack(sel: str | None) -> str:
     return "\n".join(out)
 
 
-def _pagina_form(error: str = "", valores: dict | None = None) -> str:
+def _pagina_form(error: str = "", valores: dict | None = None, usuario=None) -> str:
     v = valores or {}
     err = f'<div class="err"><b>No se pudo analizar:</b> {error}</div>' if error else ""
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar de Cartera</title><style>{_ESTILO}</style></head><body><div class="wrap">
+{_nav(usuario)}
 <h1>Radar de <span>Cartera</span></h1>
 <div class="sub">Diagnóstico cuantitativo de riesgo en 7 ejes. Sube tu cartera y mira el radar.</div>
 {_DISCLAIMER}
@@ -208,39 +276,219 @@ def _pagina_form(error: str = "", valores: dict | None = None) -> str:
 </body></html>"""
 
 
-def _pagina_error(titulo: str, mensaje: str, codigo: int) -> Response:
-    html = f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{titulo}</title>
-<style>{_ESTILO}</style></head><body><div class="wrap">
-<h1>Radar de <span>Cartera</span></h1>
-<div class="err"><b>{titulo}.</b> {mensaje}</div>
-<p><a href="/">← Volver al formulario</a></p>
-</div></body></html>"""
+def _pagina_error(titulo: str, mensaje: str, codigo: int, usuario=None) -> Response:
+    html = _envoltura(titulo, f'<div class="err"><b>{_e(titulo)}.</b> {_e(mensaje)}</div>'
+                              '<p><a href="/">← Volver al formulario</a></p>', usuario)
     return Response(html, status=codigo, mimetype="text/html")
+
+
+def _envoltura(titulo: str, cuerpo: str, usuario=None) -> str:
+    """Documento HTML común (nav + estilo) para las páginas de cuenta."""
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{_e(titulo)}</title>
+<style>{_ESTILO}</style></head><body><div class="wrap">
+{_nav(usuario)}
+{cuerpo}
+</div></body></html>"""
+
+
+def _pagina_auth(modo: str, error: str = "", ok: str = "", email: str = "") -> str:
+    """modo = 'login' o 'registro'."""
+    es_login = modo == "login"
+    titulo = "Entrar" if es_login else "Crear cuenta"
+    accion = "/login" if es_login else "/registro"
+    alt = ('¿No tienes cuenta? <a href="/registro">Crear una</a>' if es_login
+           else '¿Ya tienes cuenta? <a href="/login">Entrar</a>')
+    err = f'<div class="err">{_e(error)}</div>' if error else ""
+    okm = f'<div class="ok">{_e(ok)}</div>' if ok else ""
+    sub = ("Guarda tu historial de análisis." if es_login
+           else "Con una cuenta guardas el historial de tus diagnósticos.")
+    cuerpo = f"""<div class="card-form">
+  <h2>{titulo}</h2><p class="mut">{sub}</p>
+  {err}{okm}
+  <form method="post" action="{accion}">
+    <label>Email</label>
+    <input type="email" name="email" required value="{_e(email)}" placeholder="tu@correo.cl">
+    <label>Clave <span class="hint">(mínimo 8 caracteres)</span></label>
+    <input type="password" name="clave" required minlength="8" placeholder="••••••••">
+    <button class="btn" type="submit" style="margin-top:14px">{titulo} →</button>
+  </form>
+  <p class="mut" style="margin-top:14px;text-align:center">{alt}</p>
+</div>"""
+    return _envoltura(titulo, cuerpo, usuario=None)
+
+
+def _pagina_historial(usuario, items: list[dict]) -> str:
+    if items:
+        filas = []
+        for it in items:
+            fecha = _e(it["creado"].replace("T", " ").replace("+00:00", " UTC"))
+            filas.append(
+                f'<tr><td>{fecha}</td><td>{_e(it["moneda_base"])}</td>'
+                f'<td>{_e(it["titular"])}</td>'
+                f'<td><a href="/historial/{it["id"]}">ver →</a></td></tr>')
+        cuerpo_tabla = (
+            '<table class="hist"><thead><tr><th>Fecha (UTC)</th><th>Base</th>'
+            '<th>Diagnóstico</th><th></th></tr></thead><tbody>'
+            + "".join(filas) + "</tbody></table>")
+    else:
+        cuerpo_tabla = ('<div class="vacio">Aún no tienes análisis guardados. '
+                        '<a href="/">Analiza tu primera cartera →</a></div>')
+    cuerpo = f"<h1>Tu historial</h1><div class='sub'>Los diagnósticos que corriste con la sesión iniciada.</div>{cuerpo_tabla}"
+    return _envoltura("Historial", cuerpo, usuario)
+
+
+def _pagina_analisis(usuario, item: dict) -> str:
+    filas = []
+    for e in item["resumen"]:
+        score = "" if e["score"] is None else f"{e['score']:.0f}/100"
+        filas.append(
+            f'<tr><td>{e["num"]}. {_e(e["nombre"])}</td>'
+            f'<td><span class="pill {_banda_cls(e["banda"])}">{_e(e["banda"])}</span></td>'
+            f'<td>{score}</td></tr>')
+    ejes = "".join(filas)
+    fecha = _e(item["creado"].replace("T", " ").replace("+00:00", " UTC"))
+    cuerpo = f"""<h1>Diagnóstico guardado</h1>
+<div class="sub">{fecha} · moneda base {_e(item['moneda_base'])}</div>
+<div class="pack" style="margin-bottom:14px">{_e(item['titular'])}</div>
+<table class="hist"><thead><tr><th>Eje</th><th>Banda</th><th>Score</th></tr></thead>
+<tbody>{ejes}</tbody></table>
+<p class="mut" style="margin-top:16px"><a href="/historial">← Volver al historial</a></p>"""
+    return _envoltura("Diagnóstico guardado", cuerpo, usuario)
+
+
+def _pagina_upgrade(usuario, ok: str = "") -> str:
+    okm = f'<div class="ok">{_e(ok)}</div>' if ok else ""
+    if usuario.es_pago:
+        cuerpo = (f"<h1>Tu plan</h1>{okm}<div class='card-form'>"
+                  "<h2>Plan de pago activo ✓</h2>"
+                  "<p class='mut'>Tienes acceso a los packs con datos comerciales cuando se activen.</p>"
+                  "<p class='mut'><a href='/'>← Volver</a></p></div>")
+    else:
+        cuerpo = (f"<h1>Plan de pago</h1>{okm}<div class='card-form'>"
+                  "<h2>Sube a plan de pago</h2>"
+                  "<p class='mut'>El plan de pago da acceso a los packs con <b>datos de mercado "
+                  "comerciales</b> (feed con licencia), cuando se activen. El costo del feed se "
+                  "traslada a la suscripción. Los packs de prototipo (sintético, Stooq) siguen "
+                  "disponibles en el plan gratis.</p>"
+                  "<form method='post' action='/upgrade'>"
+                  "<button class='btn' type='submit'>Activar plan de pago (demo)</button></form>"
+                  "<p class='mut' style='margin-top:12px'>Demo: activa el plan sin cobro real. La "
+                  "integración de pago (Stripe/Webpay) es el siguiente paso.</p>"
+                  "<p class='mut'><a href='/'>← Volver</a></p></div>")
+    return _envoltura("Plan", cuerpo, usuario)
 
 
 # ----------------------------------- app -----------------------------------
 
-def crear_app() -> Flask:
+def crear_app(almacen: Almacen | None = None) -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_MB * 1024 * 1024
+    app.secret_key = os.environ.get("RADAR_SECRET", "dev-inseguro-cambia-RADAR_SECRET")
+    app.config["ALMACEN"] = almacen if almacen is not None else Almacen()
+
+    def _db() -> Almacen:
+        return app.config["ALMACEN"]
+
+    def _usuario():
+        uid = session.get("uid")
+        return _db().obtener_usuario(uid) if uid else None
 
     @app.get("/")
     def inicio() -> str:
-        return _pagina_form()
+        return _pagina_form(usuario=_usuario())
 
     @app.get("/salud")
     def salud():
         # Endpoint liviano para health checks del orquestador (Docker/K8s/PaaS).
         return {"estado": "ok", "packs": packs_disponibles()}
 
+    # ------------------------------- cuentas -------------------------------
+
+    @app.route("/registro", methods=["GET", "POST"])
+    def registro():
+        if request.method == "GET":
+            return _pagina_auth("registro")
+        email = request.form.get("email", "")
+        clave = request.form.get("clave", "")
+        try:
+            usuario = _db().crear_usuario(email, clave)
+        except ErrorAlmacen as e:
+            return Response(_pagina_auth("registro", error=str(e), email=email),
+                            status=400, mimetype="text/html")
+        session["uid"] = usuario.id
+        return redirect(url_for("inicio"))
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if request.method == "GET":
+            return _pagina_auth("login")
+        email = request.form.get("email", "")
+        clave = request.form.get("clave", "")
+        usuario = _db().verificar_credenciales(email, clave)
+        if usuario is None:
+            return Response(_pagina_auth("login", error="Email o clave incorrectos.", email=email),
+                            status=401, mimetype="text/html")
+        session["uid"] = usuario.id
+        return redirect(url_for("inicio"))
+
+    @app.route("/logout", methods=["GET", "POST"])
+    def logout():
+        session.pop("uid", None)
+        return redirect(url_for("inicio"))
+
+    @app.get("/historial")
+    def historial():
+        usuario = _usuario()
+        if usuario is None:
+            return redirect(url_for("login"))
+        return _pagina_historial(usuario, _db().listar_analisis(usuario.id))
+
+    @app.get("/historial/<int:aid>")
+    def historial_item(aid: int):
+        usuario = _usuario()
+        if usuario is None:
+            return redirect(url_for("login"))
+        item = _db().obtener_analisis(aid, usuario.id)
+        if item is None:
+            return _pagina_error("No encontrado", "Ese análisis no existe o no es tuyo.", 404, usuario)
+        return _pagina_analisis(usuario, item)
+
+    @app.route("/upgrade", methods=["GET", "POST"])
+    def upgrade():
+        usuario = _usuario()
+        if usuario is None:
+            return redirect(url_for("login"))
+        if request.method == "POST":
+            _db().actualizar_plan(usuario.id, "pago")   # DEMO: sin cobro real
+            usuario = _db().obtener_usuario(usuario.id)
+            return _pagina_upgrade(usuario, ok="Plan de pago activado (demo).")
+        return _pagina_upgrade(usuario)
+
+    # ------------------------------- análisis -------------------------------
+
     @app.post("/analizar")
     def procesar():
         f = request.form
+        usuario = _usuario()
+        pack_id = (f.get("pack") or "").strip() or None
+
+        # Gate de suscripción (distinto de Fase 0): packs premium exigen plan de pago.
+        if pack_id:
+            try:
+                pack = obtener_pack(pack_id)
+            except KeyError:
+                pack = None
+            if pack is not None and pack.requiere_plan == "pago" and not (usuario and usuario.es_pago):
+                return _pagina_error(
+                    "Plan de pago requerido",
+                    f"El pack '{pack_id}' usa datos comerciales y requiere plan de pago. "
+                    "Actívalo en /upgrade.", 402, usuario)
+
         params = ParametrosAnalisis(
             cartera=_buffer(request.files.get("cartera")),
             moneda_base=(f.get("moneda_base") or "").strip() or None,
-            pack_id=(f.get("pack") or "").strip() or None,
+            pack_id=pack_id,
             desde=(f.get("desde") or "").strip() or None,
             hasta=(f.get("hasta") or "").strip() or None,
             comercial=bool(f.get("comercial")),
@@ -258,9 +506,17 @@ def crear_app() -> Flask:
                 raise ErrorParametros("Falta el archivo de cartera (CSV con instrumento y monto).")
             res = analizar(params)
         except Fase0NoSuperada as e:
-            return _pagina_error("Fase 0 no superada (bloqueante)", str(e), 403)
+            return _pagina_error("Fase 0 no superada (bloqueante)", str(e), 403, usuario)
         except ErrorParametros as e:
-            return _pagina_error("Datos inválidos", str(e), 400)
+            return _pagina_error("Datos inválidos", str(e), 400, usuario)
+
+        # Si hay sesión, guarda un resumen compacto del diagnóstico en el historial.
+        if usuario is not None:
+            try:
+                _db().guardar_analisis(usuario.id, res.moneda_base,
+                                       res.narrativa.titular, _resumen_ejes(res))
+            except Exception:  # el historial es secundario: nunca rompe el análisis
+                pass
 
         encabezado = None
         if res.pack is not None:

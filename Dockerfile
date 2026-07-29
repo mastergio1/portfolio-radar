@@ -19,8 +19,12 @@ COPY radar_cartera ./radar_cartera
 COPY examples ./examples
 
 # Usuario sin privilegios (no correr como root dentro del contenedor).
-RUN useradd --create-home --uid 10001 radar && chown -R radar:radar /app
+# /data es el punto de montaje del volumen para el SQLite (historial/usuarios);
+# se crea con dueño 'radar' para que el volumen nombrado herede esa propiedad.
+RUN useradd --create-home --uid 10001 radar \
+    && mkdir -p /data && chown -R radar:radar /app /data
 USER radar
+ENV RADAR_DB=/data/radar.db
 
 EXPOSE 8000
 

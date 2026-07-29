@@ -109,6 +109,26 @@ python -m radar_cartera.webapp        # http://127.0.0.1:8000  (PORT para cambia
   colas, correlación, drawdown) con el aviso legal y la nota del pack.
 - Flask es **dependencia opcional** (como `anthropic`): el núcleo no la necesita.
 
+### Cuentas e historial (persistencia)
+
+La web guarda un **historial** por usuario: quien crea una cuenta y corre un
+análisis con la sesión iniciada, ve después el resumen de cada diagnóstico (las 7
+bandas + el titular), sin volver a subir la cartera.
+
+- **Almacenamiento**: SQLite (stdlib), archivo en `RADAR_DB` (por defecto `radar.db`).
+- **Claves**: se guardan *hasheadas* (`werkzeug.security`), nunca en claro. Firma de
+  sesión con `RADAR_SECRET` (ponla en producción).
+- **Dato mínimo**: se guarda solo el **diagnóstico resumido**, no la cartera ni los
+  montos del usuario.
+- **Gate de suscripción**: un `Pack` puede declarar `requiere_plan="pago"`; la web
+  bloquea esos packs (HTTP 402) para usuarios sin plan de pago. Es **distinto de la
+  Fase 0**: Fase 0 = ¿el dato tiene licencia?; suscripción = ¿este usuario está
+  habilitado? El plan se activa en `/upgrade` (demo sin cobro; la integración de pago
+  —Stripe/Webpay— es el siguiente paso). Los packs de prototipo (sintético, Stooq)
+  quedan en el plan gratis.
+
+Rutas: `/registro`, `/login`, `/logout`, `/historial`, `/historial/<id>`, `/upgrade`.
+
 ### Despliegue (Docker / gunicorn)
 
 Para servir la web en un servidor, la imagen usa **gunicorn** (WSGI de producción)
@@ -129,9 +149,10 @@ gunicorn --bind 0.0.0.0:8000 "radar_cartera.webapp:crear_app()"
 ```
 
 Variables de entorno: `PORT` (puerto), `WEB_WORKERS`/`WEB_THREADS`/`WEB_TIMEOUT`
-(ajuste de gunicorn) y, para activar el pack oficial de FX tras superar la Fase 0,
-`BCCH_USER` / `BCCH_PASS`. La imagen corre como usuario sin privilegios y limita la
-subida a 8 MB.
+(ajuste de gunicorn), `RADAR_SECRET` (firma de sesión — **obligatoria en producción**),
+`RADAR_DB` (ruta del SQLite; monta un volumen para que persista entre reinicios) y,
+para activar el pack oficial de FX tras superar la Fase 0, `BCCH_USER` / `BCCH_PASS`.
+La imagen corre como usuario sin privilegios y limita la subida a 8 MB.
 
 Datos por dimensión: `--precios` habilita 2/3/4/5/6; `--factores` añade beta/alpha/R²
 (dim 6) y los escenarios de mercado (dim 4); `--retiro-mensual` activa el

@@ -10,8 +10,17 @@ services:
       PORT: "8000"
       WEB_WORKERS: "2"
       WEB_THREADS: "4"
+      # Firma de sesión: CAMBIA esto en producción (o pásalo por env externo).
+      RADAR_SECRET: "cambia-esta-clave-en-produccion"
+      # Ruta del SQLite dentro del contenedor (persistida por el volumen de abajo).
+      RADAR_DB: "/data/radar.db"
       # Credenciales del BCCh para el pack bcch-fx (opcional; el gate lo bloquea
       # hasta superar la Fase 0). Descomenta y completa cuando lo actives:
       # BCCH_USER: "tu_usuario"
       # BCCH_PASS: "tu_clave"
+    volumes:
+      - radar-datos:/data           # el historial/usuarios sobrevive a reinicios
     restart: unless-stopped
+
+volumes:
+  radar-datos:
