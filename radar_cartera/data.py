@@ -202,6 +202,51 @@ def cargar_factores(ruta_csv: str, index_alinear: pd.Index) -> pd.DataFrame:
     return alineado
 
 
+def cargar_fx_series(ruta_csv: str) -> dict[str, pd.Series]:
+    """Lee un CSV de series FX (fecha + una columna por moneda, valor = unidades de moneda
+    base por 1 unidad de esa moneda) -> dict moneda -> serie de niveles indexada por fecha.
+
+    Es el insumo para la descomposicion de varianza del riesgo cambiario (dimension 7).
+    """
+    df = pd.read_csv(ruta_csv)
+    df.columns = [c.strip() for c in df.columns]
+    col_fecha = df.columns[0]
+    df[col_fecha] = pd.to_datetime(df[col_fecha], errors="coerce")
+    if df[col_fecha].isna().any():
+        raise DatosInsuficientes("Hay fechas no parseables en el CSV de FX.")
+    df = df.set_index(col_fecha).sort_index()
+    series: dict[str, pd.Series] = {}
+    for col in df.columns:
+        s = pd.to_numeric(df[col], errors="coerce").dropna()
+        s.index.name = "fecha"
+        series[col.strip().upper()] = s
+    return series
+
+
+def componente_fx_cartera(
+    exposicion: pd.Series,
+    fx_series: dict[str, pd.Series],
+    moneda_base: str,
+    index: pd.Index,
+) -> pd.Series:
+    """Parte del retorno de la cartera atribuible al tipo de cambio.
+
+    Para cada moneda distinta de la base con exposicion w_c, suma w_c * retorno del tipo de
+    cambio de esa moneda (unidades de base por unidad de la moneda). Alineado al index de
+    los retornos de la cartera; dias sin dato FX aportan 0. Es una aproximacion educativa
+    que usa la exposicion como 'carga' cambiaria.
+    """
+    base = moneda_base.upper()
+    comp = pd.Series(0.0, index=index)
+    for c, w in exposicion.items():
+        c = str(c).upper()
+        if c == base or c not in fx_series:
+            continue
+        fx_ret = fx_series[c].sort_index().pct_change().reindex(index).fillna(0.0)
+        comp = comp + float(w) * fx_ret
+    return comp
+
+
 def exposicion_por_moneda(cartera: Cartera, fx_spot: dict[str, float] | None = None) -> pd.Series:
     """Participacion de la cartera por moneda (suma 1), calculada en moneda base.
 

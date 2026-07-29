@@ -64,6 +64,8 @@ class Pack:
     es_sintetico: bool = False
     # Loader de precios opcional: (tickers, desde, hasta) -> DataFrame (fecha x ticker).
     cargar_precios: Callable | None = field(default=None, compare=False)
+    # Loader de series FX opcional: (monedas, desde, hasta) -> dict moneda -> Series.
+    cargar_fx: Callable | None = field(default=None, compare=False)
 
     def verificar_fase0(self, comercial: bool = False) -> None:
         """Gate bloqueante segun el uso solicitado. Los packs sinteticos estan exentos.
@@ -156,6 +158,19 @@ PACK_STOOQ = Pack(
 # Fuente oficial del Dolar Observado (USD/CLP) y macro. El loader existe (datasources.
 # bcch_serie) pero requiere: (1) registro y credenciales del BCCh, (2) confirmar por escrito
 # la clausula de reuso de terms_es.htm. Hasta entonces verificada=False: el gate lo bloquea.
+def _cargar_fx_bcch(monedas, desde=None, hasta=None):
+    """Trae USD/CLP (Dolar Observado) del BCCh. Credenciales via BCCH_USER / BCCH_PASS.
+    Solo corre si se supera la Fase 0 (verificada=True). Listo para activar."""
+    import os
+
+    from radar_cartera.datasources import SERIE_DOLAR_OBSERVADO, bcch_serie
+    usuario, clave = os.environ.get("BCCH_USER"), os.environ.get("BCCH_PASS")
+    if not (usuario and clave):
+        raise RuntimeError("Faltan credenciales BCCH_USER / BCCH_PASS (registro en el BCCh).")
+    out = {}
+    if "USD" in {m.upper() for m in monedas}:
+        out["USD"] = bcch_serie(SERIE_DOLAR_OBSERVADO, usuario, clave, desde, hasta)
+    return out
 PACK_BCCH_FX = Pack(
     id="bcch-fx",
     nombre="Banco Central de Chile — API BDE (FX/macro) [Fase 0 pendiente]",
@@ -173,6 +188,7 @@ PACK_BCCH_FX = Pack(
               "la clausula de reuso antes de habilitar. Loader: datasources.bcch_serie."),
     ),
     nota_regulatoria=NOTA_CL,
+    cargar_fx=_cargar_fx_bcch,     # listo; el gate lo bloquea hasta verificada=True
 )
 
 

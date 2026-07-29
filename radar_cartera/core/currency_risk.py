@@ -84,7 +84,14 @@ def calcular(
         f"distintas de {base} ({detalle_exp})."
     )
     if contrib_fx is not None:
-        frase += f" El tipo de cambio explica ~{contrib_fx*100:.0f}% de la varianza de la cartera."
+        pct = contrib_fx * 100
+        if contrib_fx > 0.05:
+            frase += f" El tipo de cambio SUMA ~{pct:.0f}% a la varianza (amplifica el riesgo)."
+        elif contrib_fx < -0.05:
+            frase += (f" El tipo de cambio AMORTIGUA la varianza (~{pct:.0f}%): se mueve al "
+                      "reves que la cartera.")
+        else:
+            frase += " El tipo de cambio se mueve casi independiente de la cartera (~0% de la varianza)."
     else:
         frase += " (Entrega series FX para medir cuanto de la varianza viene del tipo de cambio.)"
 

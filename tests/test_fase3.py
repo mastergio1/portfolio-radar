@@ -111,3 +111,36 @@ def test_descomposicion_fx_cuando_hay_series():
     )
     assert res.contribucion_fx_a_varianza is not None
     assert 0.0 < res.contribucion_fx_a_varianza < 1.0
+
+
+# ----------------------------- Cableado FX (series -> eje 7) -----------------------------
+
+def test_cargar_fx_series(tmp_path):
+    from radar_cartera.data import cargar_fx_series
+    csv = tmp_path / "fx.csv"
+    csv.write_text("fecha,USD\n2023-01-02,900\n2023-01-03,910\n2023-01-04,905\n")
+    series = cargar_fx_series(str(csv))
+    assert "USD" in series and len(series["USD"]) == 3
+    assert series["USD"].iloc[1] == 910
+
+
+def test_componente_fx_pondera_por_exposicion():
+    from radar_cartera.data import componente_fx_cartera
+    idx = pd.bdate_range("2023-01-02", periods=4)
+    usd = pd.Series([900.0, 918.0, 909.0, 909.0], index=idx)   # +2%, -1%, 0%
+    exp = pd.Series({"CLP": 0.4, "USD": 0.6})
+    comp = componente_fx_cartera(exp, {"USD": usd}, "CLP", idx)
+    # dia 2: 0.6 * (+2%) = 0.012 ; dia 1 no tiene retorno FX -> 0
+    assert comp.iloc[0] == pytest.approx(0.0)
+    assert comp.iloc[1] == pytest.approx(0.6 * 0.02, abs=1e-9)
+
+
+def test_fx_correlacionado_suma_a_la_varianza():
+    # Si el FX ES parte del retorno base, su contribucion a la varianza es positiva.
+    rng = np.random.default_rng(7)
+    idx = pd.bdate_range("2023-01-02", periods=300)
+    fx = pd.Series(rng.normal(0, 0.01, 300), index=idx)
+    base = pd.Series(rng.normal(0, 0.006, 300), index=idx) + fx   # base incluye el FX
+    res = currency_risk.calcular(pd.Series({"CLP": 0.5, "USD": 0.5}), "CLP",
+                                 componente_fx=fx, retorno_base=base)
+    assert res.contribucion_fx_a_varianza > 0.1

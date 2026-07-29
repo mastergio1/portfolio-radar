@@ -37,7 +37,9 @@ from radar_cartera.data import (
     DatosInsuficientes,
     cargar_cartera,
     cargar_factores,
+    cargar_fx_series,
     cargar_retornos_desde_precios,
+    componente_fx_cartera,
     exposicion_por_moneda,
     retornos_cartera,
     retornos_desde_precios_df,
@@ -83,6 +85,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--precios", help="CSV de precios (fecha + una columna por instrumento)")
     p.add_argument("--factores", help="CSV de factores en retornos (fecha + columnas de factores)")
     p.add_argument("--fx", help="Tipos de cambio spot a la base, p. ej. USD=950,EUR=1050")
+    p.add_argument("--fx-series", dest="fx_series",
+                   help="CSV de series FX (fecha + una columna por moneda) para descomponer la "
+                        "varianza del riesgo cambiario (dim 7). En prod, el pack bcch-fx.")
     p.add_argument("--confianza", type=float, default=0.95, help="Nivel de confianza del VaR/CVaR (0-1)")
     p.add_argument("--retiro-mensual", type=float, default=0.0,
                    help="Retiro mensual en moneda base para medir sequence-of-returns risk")
@@ -166,6 +171,24 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"AVISO: factores no usados ({e})", file=sys.stderr)
             factores_res = factor_exposure.calcular(r_cartera, ret.df, pesos, ret.n_obs, factores_df)
             shocks = shock_resistance.calcular(r_cartera, ret.n_obs, beta_mercado=factores_res.beta_mercado)
+
+            # Dim 7: si hay series FX, se descompone la varianza atribuible al tipo de cambio.
+            fx_series = None
+            if args.fx_series:
+                try:
+                    fx_series = cargar_fx_series(args.fx_series)
+                except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
+                    print(f"AVISO: series FX no usadas ({e})", file=sys.stderr)
+            elif pack is not None and getattr(pack, "cargar_fx", None):
+                try:
+                    monedas = [m for m in exposicion.index if m != cartera.moneda_base]
+                    fx_series = pack.cargar_fx(monedas, args.desde, args.hasta)
+                except Exception as e:  # red/credenciales; el eje 7 sigue con solo exposicion
+                    print(f"AVISO: FX del pack no disponible ({e})", file=sys.stderr)
+            if fx_series:
+                comp_fx = componente_fx_cartera(exposicion, fx_series, cartera.moneda_base, r_cartera.index)
+                cur = currency_risk.calcular(exposicion, cartera.moneda_base,
+                                             componente_fx=comp_fx, retorno_base=r_cartera)
 
             # Bundle de series para los graficos del informe visual (solo HTML).
             proy = projections.montecarlo_trayectorias(r_cartera.to_numpy())

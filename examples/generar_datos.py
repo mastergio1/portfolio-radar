@@ -80,6 +80,15 @@ def caso_diversificado(rng: np.random.Generator) -> None:
         os.path.join(DIR, "precios_diversificada.csv"), index=False
     )
     _guardar_factores(mercado, "factores_diversificada.csv")
+
+    # Serie FX sintetica USDCLP (nivel: CLP por 1 USD) para ejercitar la descomposicion
+    # de varianza del eje 7. Camino aleatorio suave alrededor de 900.
+    fechas = pd.bdate_range(FECHA_INI, periods=N_DIAS)
+    fx_ret = rng.normal(0.0, 0.006, N_DIAS)         # ~9.5% vol anual, tipico USDCLP
+    usdclp = 900.0 * np.cumprod(1.0 + fx_ret)
+    pd.DataFrame({"fecha": fechas[1:].strftime("%Y-%m-%d"), "USD": usdclp[1:]}).to_csv(
+        os.path.join(DIR, "fx_diversificada.csv"), index=False
+    )
     # Pesos parejos (mezcla de monedas para ejercitar la conversion a base CLP).
     cartera = pd.DataFrame(
         {

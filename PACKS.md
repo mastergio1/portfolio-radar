@@ -52,7 +52,29 @@ superar la Fase 0 para esa fuente, se activa.
   Observado USD/CLP y macro, pero **requiere (1) registro y credenciales del BCCh y (2)
   confirmar por escrito su cláusula de reuso**. Hasta entonces el gate lo bloquea. Para
   activarlo: leer [los términos del BCCh](https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terms_es.htm),
-  poner `verificada=True` y `uso_personal`/`uso_comercial` según corresponda en `packs.py`.
+  poner `verificada=True` y `uso_personal`/`uso_comercial` según corresponda en `packs.py`,
+  y exportar `BCCH_USER` / `BCCH_PASS`. El pack ya trae `cargar_fx` cableado al 7.º eje.
+
+## Riesgo cambiario (7.º eje) con series FX
+
+La dimensión 7 tiene dos niveles: **exposición por moneda** (siempre, solo con pesos) y
+**descomposición de varianza FX** (cuánto de la varianza de la cartera viene del tipo de
+cambio). Para el segundo nivel hace falta una **serie FX**:
+
+```bash
+# Serie FX por CSV (offline / prototipo): fecha + una columna por moneda (CLP por 1 USD)
+python -m radar_cartera.cli --cartera examples/cartera_diversificada.csv \
+  --moneda-base CLP --precios examples/precios_diversificada.csv \
+  --fx USD=950 --fx-series examples/fx_diversificada.csv
+#   Dim 7 pasa de "baja confianza" a "confianza normal" y descompone la varianza.
+
+# En producción (tras activar bcch-fx): el Dólar Observado del BCCh alimenta el 7.º eje.
+export BCCH_USER=... BCCH_PASS=...
+```
+
+El componente FX se pondera por la exposición cambiaria de la cartera (aproximación
+educativa). Si la moneda se mueve independiente de los activos, se reporta ~0%; si amplifica
+o amortigua la varianza, se dice con su signo.
 
 ## Uso
 
