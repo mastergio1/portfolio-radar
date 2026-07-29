@@ -33,7 +33,7 @@ Se intentan en este orden; el primero que pueda servir la petición gana.
 
 | Proveedor | Clave | Cuota gratuita | Cobertura |
 |---|---|---|---|
-| **Stooq** | no requiere | sin límite | Amplia (incl. Europa, índices). Bloquea IPs de centros de datos. |
+| **Stooq** | no requiere | sin límite | Amplia, pero **deniega descargas a 2026-07-29** (ver abajo). |
 | **Twelve Data** | opcional | ~800/día | Acciones, ETFs, índices, divisas, cripto, internacional. |
 | **Tiingo** | requerida | ~1000/día | Acciones y ETFs. Único con precios ajustados. |
 | **Alpha Vantage** | opcional | ~25/día | Acciones y ETFs. |
@@ -70,58 +70,44 @@ pide encontrar un entero `n` tal que `SHA-256(c + n)` empiece con `d` ceros, y
 enviar `c` y `n` por POST a `/__verify`. `StooqClient` reproduce ese flujo en
 Python puro, sin navegador headless.
 
-Aun así, **Stooq bloquea las descargas desde rangos de IP de centros de datos y
-nube**. Con una IP bloqueada el desafío se resuelve correctamente (`/__verify`
-devuelve `ok` y entrega la cookie `auth`), pero el endpoint CSV responde con
-`Access denied` o con una página HTML señuelo. El cliente detecta ambos casos y
-lanza `StooqAccessDenied`, que `MarketData` trata como "prueba el siguiente
-proveedor".
+El manejo del desafío funciona: `/__verify` devuelve `ok` y entrega la cookie
+`auth`. **Pero Stooq responde después con `Access denied` de todas formas.**
 
-Ese bloqueo es una decisión de acceso de Stooq y el proyecto no intenta
-esquivarla. La vía soportada es simplemente ejecutar el código desde una red
-que Stooq sí atiende — típicamente tu propia máquina. Ahí Stooq funciona sin
-clave ni cuota, y por eso encabeza la cadena. En CI o en servidores en la nube,
-la cadena cae a Twelve Data, Tiingo o Alpha Vantage sin que cambies nada.
+#### Estado a 2026-07-29: Stooq no sirve descargas
 
-#### Correr Stooq desde macOS
+Comprobado en tres escenarios independientes, todos con el mismo resultado:
+
+| Escenario | Resultado |
+|---|---|
+| Red de nube, cliente Python | `Access denied` |
+| Conexión residencial, cliente Python (PoW resuelto, cookie `auth`) | `Access denied` |
+| Conexión residencial, **navegador real con JavaScript** | descarga `error.txt` con `Access denied` |
+
+El tercer caso es el decisivo: si un navegador normal tampoco obtiene datos,
+esto no es un defecto del cliente ni un bloqueo por rango de IP — es política
+del servidor de Stooq, posiblemente por exigir cuenta registrada.
+
+**En la práctica: `--provider stooq` va a fallar.** Usa la cadena por defecto,
+que resuelve por Twelve Data:
 
 ```bash
-# 1. Clonar y situarse en la rama
-git clone https://github.com/mastergio1/portfolio-radar.git
-cd portfolio-radar
-git checkout claude/stooq-real-data-test-inp4x4
-
-# 2. Entorno virtual (macOS trae Python 3; requiere 3.9+)
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# 3. Pedir datos a Stooq explícitamente
-python -m portfolio_radar AAPL MSFT --provider stooq --verbose
+python -m portfolio_radar AAPL MSFT --verbose
 ```
 
-Si tu red está permitida verás `stooq` en la columna de proveedor:
+Stooq se mantiene primero en la cadena porque no requiere clave ni cuota, y
+volverá a funcionar solo si esa política cambia. El proyecto no intenta
+esquivarla: la negativa es una decisión de acceso de Stooq y se respeta.
 
-```
-AAPL       stooq          21 bars  2026-06-29 -> 2026-07-29  close 338.07  (+3.52% over window)
-```
-
-La primera petición tarda un instante de más: el cliente resuelve el
-proof-of-work y guarda la cookie `auth`, que luego reutiliza en la misma
-sesión.
-
-Si en cambio ves `StooqAccessDenied`, tu salida a internet también está en un
-rango bloqueado (pasa con algunas VPN corporativas y con VPN comerciales).
-Desactiva la VPN y reintenta, o quita `--provider stooq` para dejar que la
-cadena caiga a otro proveedor.
-
-Comprobar sólo la conectividad, sin la CLI:
+Para volver a verificar el estado en el futuro:
 
 ```bash
 python3 -c "
-from portfolio_radar import StooqClient
-bars = StooqClient().daily('aapl.us')
-print(f'{len(bars)} barras, último cierre {bars[-1].close} el {bars[-1].date}')
+from portfolio_radar import StooqClient, StooqAccessDenied
+try:
+    bars = StooqClient().daily('aapl.us')
+    print(f'Stooq volvió a funcionar: {len(bars)} barras')
+except StooqAccessDenied as e:
+    print('Stooq sigue denegando:', e)
 "
 ```
 

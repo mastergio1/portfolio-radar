@@ -9,10 +9,20 @@ that asks the browser to find an integer ``n`` such that
 unlocks subsequent requests in the same session.
 
 This client reproduces that flow in pure Python so callers get real Stooq data
-without a headless browser.  It also surfaces a distinct error when Stooq
-answers a verified request with "Access denied" — which is what Stooq returns
-for download requests coming from blocked networks (e.g. data-center / cloud
-egress IPs) even after the challenge has been solved.
+without a headless browser.
+
+Status as of 2026-07-29: the challenge handling works — ``/__verify`` returns
+``ok`` and issues the ``auth`` cookie — but Stooq then answers the CSV endpoint
+with ``Access denied``. That was reproduced from a cloud network, from a
+residential connection via this client, and from a real browser with full
+JavaScript on that same residential connection (which downloads an
+``error.txt`` reading "Access denied"). So the refusal is Stooq's server-side
+policy, not a client defect and not a network-level block; it may require a
+registered account now. The client raises :class:`StooqAccessDenied` for it and
+:class:`MarketData` falls back to another provider.
+
+Stooq is kept first in the chain because it needs no key and no quota, and will
+start working again for free if that policy is relaxed.
 """
 
 from __future__ import annotations
@@ -55,12 +65,12 @@ class StooqChallengeError(StooqError):
 
 
 class StooqAccessDenied(StooqError, ProviderUnavailable):
-    """Stooq denied the request after the challenge was cleared.
+    """Stooq denied the request even though the challenge was cleared.
 
-    This is typically an IP/network-level block on Stooq's side (data-center
-    or cloud egress addresses are commonly blocked for bulk downloads), not a
-    problem with the symbol or the request itself. It is a
-    :class:`ProviderUnavailable`, so callers can fall back to another provider.
+    Not a problem with the symbol, the request, or the caller's network: as of
+    2026-07-29 Stooq answers this endpoint with ``Access denied`` for a real
+    browser on a residential connection too (see the module docstring). It is a
+    :class:`ProviderUnavailable`, so callers fall back to another provider.
     """
 
 
@@ -132,16 +142,17 @@ class StooqClient:
         stripped = body.strip()
         if any(stripped.startswith(msg) for msg in _ACCESS_DENIED):
             raise StooqAccessDenied(
-                "Stooq denied the request after clearing the challenge "
-                f"(url={url}); this is usually an IP/network-level block."
+                f"Stooq denied the request after clearing the challenge (url={url}). "
+                "Stooq refuses this endpoint even to a real browser on a "
+                "residential connection, so this is a server-side policy, not "
+                "something the client can work around."
             )
         # The CSV endpoint always answers with text/CSV. An HTML page here means
-        # Stooq served a block/interstitial decoy (e.g. "page does not exist")
-        # instead of data — which blocked networks also receive.
+        # Stooq served a decoy (e.g. "page does not exist") instead of data.
         if stripped.startswith("<"):
             raise StooqAccessDenied(
-                "Stooq returned an HTML error/interstitial page instead of CSV "
-                f"(url={url}); this is usually an IP/network-level block."
+                "Stooq returned an HTML error page instead of CSV "
+                f"(url={url}); the download endpoint is refusing to serve data."
             )
         return body
 
