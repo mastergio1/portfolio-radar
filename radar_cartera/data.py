@@ -135,26 +135,25 @@ def cargar_retornos_desde_precios(
     if df[col_fecha].isna().any():
         raise DatosInsuficientes("Hay fechas no parseables en el CSV de precios.")
     df = df.set_index(col_fecha).sort_index()
+    return retornos_desde_precios_df(df, instrumentos)
 
-    faltan = [i for i in instrumentos if i not in df.columns]
+
+def retornos_desde_precios_df(precios_df: pd.DataFrame, instrumentos: list[str]) -> Retornos:
+    """Calcula retornos diarios desde un DataFrame de precios (index=fecha, columnas=
+    instrumentos), usando solo fechas comunes a todos. No interpola. Es el nucleo comun
+    para CSV y para las fuentes de datos (packs)."""
+    faltan = [i for i in instrumentos if i not in precios_df.columns]
     if faltan:
         raise DatosInsuficientes(
-            f"El CSV de precios no tiene columnas para: {faltan}. "
+            f"Los precios no tienen columnas para: {faltan}. "
             "Estas dimensiones se marcaran como 'sin dato' en el informe."
         )
-
-    precios = df[instrumentos].apply(pd.to_numeric, errors="coerce")
+    precios = precios_df[instrumentos].apply(pd.to_numeric, errors="coerce")
     filas_totales = len(precios)
-    # Solo fechas con precio para TODOS los instrumentos. No se interpola.
-    precios_comunes = precios.dropna(how="any")
+    precios_comunes = precios.dropna(how="any")     # solo fechas con precio para TODOS
     descartadas = filas_totales - len(precios_comunes)
-
     retornos = precios_comunes.pct_change().dropna(how="any")
-    return Retornos(
-        df=retornos,
-        n_obs=len(retornos),
-        fechas_descartadas=int(descartadas),
-    )
+    return Retornos(df=retornos, n_obs=len(retornos), fechas_descartadas=int(descartadas))
 
 
 def retornos_cartera(retornos: Retornos, pesos: pd.Series) -> pd.Series:

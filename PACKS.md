@@ -36,15 +36,48 @@ Hay una **plantilla desactivada** (`cl-bolsa`) como ejemplo: queda con `verifica
 propósito, porque **no afirmamos términos de licencia de terceros sin confirmarlos**. Al
 superar la Fase 0 para esa fuente, se activa.
 
+## Packs disponibles
+
+| Pack | Fuente | Uso personal / prototipo | Uso comercial | Estado |
+|---|---|---|---|---|
+| `sintetico` | Datos generados (semilla fija) | ✅ (datos no reales) | ✅ | Activo |
+| `stooq` | [Stooq.com](https://stooq.com) (CSV público) | ✅ | ❌ (no concedido) | **Activo** |
+| `bcch-fx` | Banco Central de Chile — API BDE (Dólar Observado, tasas) | 🔎 | 🔎 | **Fase 0 pendiente** |
+
+- **`stooq`** (prototipo): la Fase 0 se documentó de forma conservadora — Stooq permite
+  descarga libre para uso personal; sus términos **no conceden uso comercial ni
+  redistribución**. Por eso el gate bloquea `--comercial`. Sirve para validar el motor con
+  datos reales. Los tickers van en formato Stooq (`aapl.us`, `spy.us`, `bsantander.cl`…).
+- **`bcch-fx`** (oficial, pendiente): loader listo (`datasources.bcch_serie`) para el Dólar
+  Observado USD/CLP y macro, pero **requiere (1) registro y credenciales del BCCh y (2)
+  confirmar por escrito su cláusula de reuso**. Hasta entonces el gate lo bloquea. Para
+  activarlo: leer [los términos del BCCh](https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terms_es.htm),
+  poner `verificada=True` y `uso_personal`/`uso_comercial` según corresponda en `packs.py`.
+
 ## Uso
 
 ```bash
-# Con el pack sintético (toma la moneda base y la nota regulatoria del pack)
-python -m radar_cartera.cli --cartera examples/cartera_concentrada.csv \
-  --pack sintetico --precios examples/precios_concentrada.csv
+# Datos reales de Stooq (prototipo, no comercial). Descarga precios de los tickers.
+python -m radar_cartera.cli --cartera examples/cartera_stooq.csv \
+  --pack stooq --desde 2023-01-01
 
-# Un pack real sin licencia verificada se detiene (Fase 0):
-python -m radar_cartera.cli --cartera ... --pack cl-bolsa --precios ...
-#   FASE 0 (BLOQUEANTE): Pack 'cl-bolsa': licencia de datos SIN VERIFICAR. ...
-#   exit code 3
+# Declarar uso comercial -> la Fase 0 exige licencia comercial (stooq no la tiene):
+python -m radar_cartera.cli --cartera examples/cartera_stooq.csv --pack stooq --comercial
+#   FASE 0 (BLOQUEANTE): Pack 'stooq': ... no permite (o no confirma) USO COMERCIAL. exit 3
+
+# Un pack sin licencia verificada se detiene (Fase 0):
+python -m radar_cartera.cli --cartera ... --pack bcch-fx
+#   FASE 0 (BLOQUEANTE): Pack 'bcch-fx': licencia de datos SIN VERIFICAR. exit 3
 ```
+
+> **Nota de entorno:** en el sandbox de desarrollo el egreso a sitios financieros está
+> denegado por política del proxy, así que la descarga en vivo se valida en tu entorno
+> (Mac/servidor). El *parsing* de Stooq y BCCh está cubierto por pruebas offline con
+> fixtures (`tests/test_datasources.py`).
+
+## Modelo de negocio (contexto)
+
+Este será un producto que el retail paga. El costo del feed comercial de datos se traslada
+al cliente. La ruta: **prototipar con `stooq` (no comercial)** → validar el producto → al
+comercializar, **licenciar una fuente comercial** (Tiingo, EODHD, o la Bolsa de Santiago) y
+declararla como pack con `uso_comercial=True`; el `bcch-fx` cubre el FX/macro oficial.

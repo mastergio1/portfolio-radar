@@ -40,7 +40,9 @@ from radar_cartera.data import (
     cargar_retornos_desde_precios,
     exposicion_por_moneda,
     retornos_cartera,
+    retornos_desde_precios_df,
 )
+from radar_cartera.datasources import ErrorFuente
 from radar_cartera.laboratory import SinShrinkage, laboratorio
 from radar_cartera.packs import Fase0NoSuperada, encabezado_pack, obtener_pack
 from radar_cartera.narrative import generar_narrativa
@@ -73,7 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cartera", required=True, help="CSV con columnas instrumento, monto [, moneda]")
     p.add_argument("--moneda-base", help="Moneda base, p. ej. CLP (si no, la del --pack)")
     p.add_argument("--pack", help="Pack de mercado (fuente + nota regulatoria + Fase 0). "
-                                  "Ej: sintetico. Ver radar_cartera.packs.packs_disponibles()")
+                                  "Ej: sintetico, stooq. Ver packs.packs_disponibles()")
+    p.add_argument("--desde", help="Fecha inicial YYYY-MM-DD (para packs con fuente en linea)")
+    p.add_argument("--hasta", help="Fecha final YYYY-MM-DD (para packs con fuente en linea)")
+    p.add_argument("--comercial", action="store_true",
+                   help="Declara uso COMERCIAL: la Fase 0 exige licencia comercial de la fuente")
     p.add_argument("--precios", help="CSV de precios (fecha + una columna por instrumento)")
     p.add_argument("--factores", help="CSV de factores en retornos (fecha + columnas de factores)")
     p.add_argument("--fx", help="Tipos de cambio spot a la base, p. ej. USD=950,EUR=1050")
@@ -97,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.pack:
         try:
             pack = obtener_pack(args.pack)
-            pack.verificar_fase0()      # bloquea si la licencia no esta verificada
+            pack.verificar_fase0(comercial=args.comercial)   # bloquea segun uso y licencia
         except KeyError as e:
             print(f"ERROR: {e}", file=sys.stderr)
             return 2
@@ -126,10 +132,13 @@ def main(argv: list[str] | None = None) -> int:
     div = tail = seq = shocks = factores_res = None
     series = None
     lab_res = None
-    if args.laboratorio and not args.precios:
-        print("AVISO: --laboratorio requiere --precios; se omite.", file=sys.stderr)
-    if not args.precios:
-        motivo = "No se entrego CSV de precios (--precios); requiere series de retornos."
+    # Los precios vienen de --precios (CSV) o de un pack con fuente en linea (cargar_precios).
+    fuente_pack = pack.cargar_precios if (pack and pack.cargar_precios) else None
+    tiene_precios = bool(args.precios) or fuente_pack is not None
+    if args.laboratorio and not tiene_precios:
+        print("AVISO: --laboratorio requiere precios (--precios o un pack con fuente); se omite.", file=sys.stderr)
+    if not tiene_precios:
+        motivo = "No hay precios (--precios o --pack con fuente); requiere series de retornos."
         conf = _sin_dato(motivo)
         div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({motivo}).")
         tail = tail_risk.ResultadoRiesgoCola(args.confianza, None, None, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de cola: sin dato ({motivo}).")
@@ -138,7 +147,12 @@ def main(argv: list[str] | None = None) -> int:
         factores_res = factor_exposure.ResultadoFactores(confianza=conf, banda=conf.etiqueta, frase=f"Exposicion a factores: sin dato ({motivo}).")
     else:
         try:
-            ret = cargar_retornos_desde_precios(args.precios, cartera.instrumentos)
+            if args.precios:
+                ret = cargar_retornos_desde_precios(args.precios, cartera.instrumentos)
+            else:
+                print(f"[descargando precios de '{pack.id}' para {cartera.instrumentos}...]", file=sys.stderr)
+                precios_df = fuente_pack(cartera.instrumentos, args.desde, args.hasta)
+                ret = retornos_desde_precios_df(precios_df, cartera.instrumentos)
             r_cartera = retornos_cartera(ret, pesos)
             div = diversification.calcular(ret.df, ret.n_obs)
             tail = tail_risk.calcular(r_cartera, ret.n_obs, args.confianza)
@@ -167,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
                     lab_res = laboratorio(ret.df)
                 except SinShrinkage as e:
                     print(f"AVISO: Laboratorio (Zona B) no disponible: {e}", file=sys.stderr)
-        except (DatosInsuficientes, ValueError, FileNotFoundError) as e:
+        except (DatosInsuficientes, ValueError, FileNotFoundError, ErrorFuente) as e:
             conf = _sin_dato(str(e))
             div = diversification.ResultadoDiversificacion(None, None, None, None, None, conf.etiqueta, conf, f"Diversificacion real: sin dato ({e}).")
             tail = tail_risk.ResultadoRiesgoCola(args.confianza, None, None, None, None, None, None, None, None, conf.etiqueta, conf, f"Riesgo de cola: sin dato ({e}).")

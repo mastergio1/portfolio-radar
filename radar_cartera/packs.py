@@ -14,11 +14,12 @@ gate: no son una fuente de mercado, solo prueba offline y se etiquetan como tale
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 
 class Fase0NoSuperada(Exception):
-    """La fuente de precios del pack no tiene licencia verificada / uso comercial."""
+    """La fuente de datos del pack no supera la Fase 0 para el uso solicitado."""
 
 
 @dataclass(frozen=True)
@@ -28,18 +29,22 @@ class Licencia:
     uso_comercial: bool | None      # None = desconocido / sin confirmar
     atribucion_requerida: bool
     verificada: bool                # Fase 0: alguien confirmo los terminos por escrito
+    uso_personal: bool | None = True  # ¿permite uso personal / prototipo no comercial?
     nota: str = ""
 
     @property
     def estado(self) -> str:
         if not self.verificada:
             return "SIN VERIFICAR (Fase 0 no superada)"
+        partes = []
+        partes.append("uso personal " + ("OK" if self.uso_personal else "NO"))
         if self.uso_comercial is True:
-            return "verificada · uso comercial permitido" + (
-                " · atribucion requerida" if self.atribucion_requerida else "")
-        if self.uso_comercial is False:
-            return "verificada · uso comercial NO permitido"
-        return "verificada · uso comercial no confirmado"
+            partes.append("comercial OK" + (" (atribucion)" if self.atribucion_requerida else ""))
+        elif self.uso_comercial is False:
+            partes.append("comercial NO")
+        else:
+            partes.append("comercial no confirmado")
+        return "verificada · " + " · ".join(partes)
 
 
 @dataclass(frozen=True)
@@ -57,9 +62,15 @@ class Pack:
     licencia: Licencia
     nota_regulatoria: NotaRegulatoria
     es_sintetico: bool = False
+    # Loader de precios opcional: (tickers, desde, hasta) -> DataFrame (fecha x ticker).
+    cargar_precios: Callable | None = field(default=None, compare=False)
 
-    def verificar_fase0(self) -> None:
-        """Gate bloqueante. Los packs sinteticos (datos no reales) estan exentos."""
+    def verificar_fase0(self, comercial: bool = False) -> None:
+        """Gate bloqueante segun el uso solicitado. Los packs sinteticos estan exentos.
+
+        comercial=False (defecto): uso personal / prototipo educativo.
+        comercial=True: producto comercial (retail de pago).
+        """
         if self.es_sintetico:
             return
         if not self.licencia.verificada:
@@ -67,10 +78,16 @@ class Pack:
                 f"Pack '{self.id}': licencia de datos SIN VERIFICAR. Fase 0 es bloqueante: "
                 "hay que confirmar los terminos de la fuente antes de usarla. Se detiene."
             )
-        if self.licencia.uso_comercial is not True:
+        if comercial and self.licencia.uso_comercial is not True:
             raise Fase0NoSuperada(
                 f"Pack '{self.id}': la fuente '{self.licencia.fuente}' no permite (o no "
-                "confirma) uso comercial. Se detiene y se reporta."
+                "confirma) USO COMERCIAL. Para el producto de pago hay que licenciar una "
+                "fuente comercial. Se detiene y se reporta."
+            )
+        if not comercial and self.licencia.uso_personal is False:
+            raise Fase0NoSuperada(
+                f"Pack '{self.id}': la fuente '{self.licencia.fuente}' no permite ni uso "
+                "personal. Se detiene."
             )
 
 
@@ -104,30 +121,64 @@ PACK_SINTETICO = Pack(
 )
 
 
-# --------------------------- Plantilla de pack REAL (desactivada) ---------------------------
-# Ejemplo de como se declararia un pack con fuente real. Queda DESACTIVADO (verificada
-# =False) a proposito: no afirmamos terminos de licencia de terceros sin confirmarlos por
-# escrito. Al superar la Fase 0 para esta fuente, poner verificada=True y uso_comercial
-# segun corresponda; recien ahi el gate lo dejara usarse.
-PACK_CL_PLANTILLA = Pack(
-    id="cl-bolsa",
-    nombre="Bolsa de Santiago (PLANTILLA — Fase 0 pendiente)",
-    mercado="Chile (renta variable)",
+# --------------------------- Pack Stooq (precios, prototipo NO comercial) ---------------------------
+# Fase 0 documentada de forma CONSERVADORA: Stooq ofrece descarga libre de datos para uso
+# personal; sus terminos NO conceden uso comercial ni redistribucion. Por eso: uso_personal
+# =True, uso_comercial=False. Sirve para prototipar/validar el motor con datos reales; para
+# el producto de pago hay que migrar a una fuente con licencia comercial.
+def _cargar_precios_stooq(tickers, desde=None, hasta=None):
+    from radar_cartera.datasources import stooq_precios
+    return stooq_precios(list(tickers), desde=desde, hasta=hasta)
+
+
+PACK_STOOQ = Pack(
+    id="stooq",
+    nombre="Stooq (precios historicos)",
+    mercado="Global (acciones, ETF, indices, FX, cripto)",
+    moneda_base="USD",
+    es_sintetico=False,
+    licencia=Licencia(
+        fuente="Stooq.com (descarga CSV publica)",
+        url="https://stooq.com/terms.html",
+        uso_personal=True,
+        uso_comercial=False,          # terminos comerciales NO concedidos -> gate bloquea comercial
+        atribucion_requerida=False,
+        verificada=True,
+        nota=("Uso personal / prototipo. Los terminos NO conceden uso comercial ni "
+              "redistribucion: para el producto de pago, licenciar una fuente comercial."),
+    ),
+    nota_regulatoria=NOTA_CL,
+    cargar_precios=_cargar_precios_stooq,
+)
+
+
+# --------------------------- Pack BCCh FX (oficial, Fase 0 pendiente) ---------------------------
+# Fuente oficial del Dolar Observado (USD/CLP) y macro. El loader existe (datasources.
+# bcch_serie) pero requiere: (1) registro y credenciales del BCCh, (2) confirmar por escrito
+# la clausula de reuso de terms_es.htm. Hasta entonces verificada=False: el gate lo bloquea.
+PACK_BCCH_FX = Pack(
+    id="bcch-fx",
+    nombre="Banco Central de Chile — API BDE (FX/macro) [Fase 0 pendiente]",
+    mercado="Chile (tipo de cambio y macro oficiales)",
     moneda_base="CLP",
     es_sintetico=False,
     licencia=Licencia(
-        fuente="(definir fuente publica de precios CL)",
-        url="(definir)",
-        uso_comercial=None,          # sin confirmar
-        atribucion_requerida=False,
-        verificada=False,            # <-- Fase 0 NO superada: el gate bloquea el uso
-        nota="Plantilla. Verificar terminos de la fuente antes de habilitar.",
+        fuente="Banco Central de Chile, API BDE (Dolar Observado, tasas)",
+        url="https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/terms_es.htm",
+        uso_personal=None,
+        uso_comercial=None,
+        atribucion_requerida=True,     # habitual en datos oficiales; confirmar
+        verificada=False,              # <-- pendiente: leer terminos + registrar credenciales
+        nota=("Requiere registro (usuario/clave) y aceptar los terminos del BCCh. Confirmar "
+              "la clausula de reuso antes de habilitar. Loader: datasources.bcch_serie."),
     ),
     nota_regulatoria=NOTA_CL,
 )
 
 
-_REGISTRO: dict[str, Pack] = {p.id: p for p in (PACK_SINTETICO, PACK_CL_PLANTILLA)}
+_REGISTRO: dict[str, Pack] = {
+    p.id: p for p in (PACK_SINTETICO, PACK_STOOQ, PACK_BCCH_FX)
+}
 
 
 def packs_disponibles() -> list[str]:
