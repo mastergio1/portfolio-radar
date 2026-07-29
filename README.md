@@ -35,16 +35,32 @@ Se intentan en este orden; el primero que pueda servir la petición gana.
 |---|---|---|---|
 | **Stooq** | no requiere | sin límite | Amplia (incl. Europa, índices). Bloquea IPs de centros de datos. |
 | **Twelve Data** | opcional | ~800/día | Acciones, ETFs, índices, divisas, cripto, internacional. |
+| **Tiingo** | requerida | ~1000/día | Acciones y ETFs. Único con precios ajustados. |
 | **Alpha Vantage** | opcional | ~25/día | Acciones y ETFs. |
 
 ```bash
 export TWELVEDATA_API_KEY=tu_clave      # recomendado
+export TIINGO_API_KEY=tu_clave
 export ALPHAVANTAGE_API_KEY=tu_clave
 ```
 
-Sin claves, las de tipo `demo` incorporadas cubren unos pocos símbolos de
-muestra (`AAPL`, `QQQ`, `BTC/USD`, `EUR/USD` en Twelve Data; `IBM`, `MSFT` en
-Alpha Vantage), suficiente para que los tests corran sin credenciales.
+Un proveedor sin clave configurada se salta solo (`ProviderUnavailable`), sin
+llegar a hacer petición. Sin ninguna clave, las de tipo `demo` incorporadas
+cubren unos pocos símbolos de muestra (`AAPL`, `QQQ`, `BTC/USD`, `EUR/USD` en
+Twelve Data; `IBM`, `MSFT` en Alpha Vantage), suficiente para que los tests
+corran sin credenciales.
+
+### Precios ajustados
+
+Tiingo es el único proveedor aquí que devuelve precios ajustados por splits y
+dividendos, que es lo que normalmente quieres para medir rendimiento en
+ventanas largas:
+
+```python
+from portfolio_radar import TiingoClient
+
+bars = TiingoClient(adjusted=True).daily("AAPL")
+```
 
 ### Stooq
 
@@ -63,15 +79,51 @@ proveedor".
 
 Ese bloqueo es una decisión de acceso de Stooq y el proyecto no intenta
 esquivarla. La vía soportada es simplemente ejecutar el código desde una red
-que Stooq sí atiende — típicamente tu propia máquina:
+que Stooq sí atiende — típicamente tu propia máquina. Ahí Stooq funciona sin
+clave ni cuota, y por eso encabeza la cadena. En CI o en servidores en la nube,
+la cadena cae a Twelve Data, Tiingo o Alpha Vantage sin que cambies nada.
+
+#### Correr Stooq desde macOS
 
 ```bash
+# 1. Clonar y situarse en la rama
+git clone https://github.com/mastergio1/portfolio-radar.git
+cd portfolio-radar
+git checkout claude/stooq-real-data-test-inp4x4
+
+# 2. Entorno virtual (macOS trae Python 3; requiere 3.9+)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 3. Pedir datos a Stooq explícitamente
 python -m portfolio_radar AAPL MSFT --provider stooq --verbose
 ```
 
-Ahí Stooq funciona sin clave ni cuota, y por eso encabeza la cadena. En CI o en
-servidores en la nube, la cadena cae a Twelve Data o Alpha Vantage sin que
-tengas que cambiar nada.
+Si tu red está permitida verás `stooq` en la columna de proveedor:
+
+```
+AAPL       stooq          21 bars  2026-06-29 -> 2026-07-29  close 338.07  (+3.52% over window)
+```
+
+La primera petición tarda un instante de más: el cliente resuelve el
+proof-of-work y guarda la cookie `auth`, que luego reutiliza en la misma
+sesión.
+
+Si en cambio ves `StooqAccessDenied`, tu salida a internet también está en un
+rango bloqueado (pasa con algunas VPN corporativas y con VPN comerciales).
+Desactiva la VPN y reintenta, o quita `--provider stooq` para dejar que la
+cadena caiga a otro proveedor.
+
+Comprobar sólo la conectividad, sin la CLI:
+
+```bash
+python3 -c "
+from portfolio_radar import StooqClient
+bars = StooqClient().daily('aapl.us')
+print(f'{len(bars)} barras, último cierre {bars[-1].close} el {bars[-1].date}')
+"
+```
 
 ## Tests
 

@@ -18,11 +18,13 @@ from .alphavantage import AlphaVantageClient
 from .market import MarketData
 from .models import MarketDataError
 from .stooq import StooqClient
+from .tiingo import TiingoClient
 from .twelvedata import TwelveDataClient
 
 _PROVIDERS = {
     "stooq": StooqClient,
     "twelvedata": TwelveDataClient,
+    "tiingo": TiingoClient,
     "alphavantage": AlphaVantageClient,
 }
 

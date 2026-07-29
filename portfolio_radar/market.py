@@ -13,6 +13,7 @@ from datetime import date
 from .alphavantage import AlphaVantageClient
 from .models import Bar, MarketDataError, ProviderUnavailable
 from .stooq import StooqClient
+from .tiingo import TiingoClient
 from .twelvedata import TwelveDataClient
 
 
@@ -21,10 +22,12 @@ class MarketData:
 
     def __init__(self, providers: list | None = None) -> None:
         # Stooq first: no API key and no request quota when reachable.
-        # Twelve Data next: broadest coverage and the largest free quota.
+        # Then the keyed providers, widest free quota first. Each one that has
+        # no key configured reports ProviderUnavailable and is skipped.
         self.providers = providers if providers is not None else [
             StooqClient(),
             TwelveDataClient(),
+            TiingoClient(),
             AlphaVantageClient(),
         ]
 
