@@ -87,6 +87,26 @@ python -m radar_cartera.cli \
 # igual; las dimensiones 2, 3, 4, 5 y 6 se declaran "sin dato" en vez de inventar.
 ```
 
+### Web app (opcional)
+
+El mismo motor detrás de una interfaz web: el retail sube su cartera y ve el radar
+en el navegador. El CLI y la web comparten `engine.analizar()`, así que **la
+matemática se calcula en un solo lugar** (nada se duplica ni se recalcula distinto).
+
+```bash
+pip install flask
+python -m radar_cartera.webapp        # http://127.0.0.1:8000  (PORT para cambiarlo)
+```
+
+- Formulario de subida: cartera (obligatoria) + precios/factores/series FX
+  opcionales, pack de mercado, moneda base, tipos de cambio, confianza y retiro.
+- **La Fase 0 es bloqueante también en la web**: un pack real sin licencia
+  verificada, o uso comercial sobre una fuente que no lo concede, responde **HTTP
+  403** con el motivo — no se corre el análisis.
+- El resultado es el mismo informe visual autocontenido (radar SVG, Monte Carlo,
+  colas, correlación, drawdown) con el aviso legal y la nota del pack.
+- Flask es **dependencia opcional** (como `anthropic`): el núcleo no la necesita.
+
 Datos por dimensión: `--precios` habilita 2/3/4/5/6; `--factores` añade beta/alpha/R²
 (dim 6) y los escenarios de mercado (dim 4); `--retiro-mensual` activa el
 sequence-of-returns risk (dim 5); `--fx` convierte montos a moneda base para la

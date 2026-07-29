@@ -4,3 +4,6 @@ scipy>=1.11
 # Opcional (Fase 5, narrativa por LLM): instala con  pip install anthropic
 # Sin este paquete la herramienta usa el narrador determinista por plantillas.
 # anthropic>=0.40
+# Opcional (web app): instala con  pip install flask  &&  python -m radar_cartera.webapp
+# El nucleo (CLI + motor) no la necesita; es solo la capa web.
+# flask>=3.0

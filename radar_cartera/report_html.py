@@ -293,7 +293,8 @@ def _panel_laboratorio(lab) -> str:
     </div>"""
 
 
-def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, laboratorio=None, **dims) -> str:
+def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, laboratorio=None,
+                 encabezado_pack: str | None = None, avisos: list[str] | None = None, **dims) -> str:
     ejes = _ejes(dims)
     radar = _radar_svg(ejes)
     tarjetas = "".join(_tarjeta(e) for e in ejes)
@@ -302,6 +303,11 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
     laboratorio_html = _panel_laboratorio(laboratorio)
     detalle = _panel_detalle(dims)
     aviso_largo = _c(AVISO_LARGO).replace("\n", "<br>")
+    pack_html = f'<div class="pack">{encabezado_pack}</div>' if encabezado_pack else ""
+    avisos_html = ""
+    if avisos:
+        items = "".join(f"<li>{_c(a)}</li>" for a in avisos)
+        avisos_html = f'<div class="avisos"><b>Avisos del análisis:</b><ul>{items}</ul></div>'
 
     return f"""<!doctype html>
 <html lang="es">
@@ -317,6 +323,12 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
   .aviso {{ background: #1a1207; border: 1px solid #7c5e10; border-radius: 12px;
     padding: 14px 16px; font-size: 12.5px; color: #f4d58d; margin-bottom: 20px; }}
   .aviso b {{ color: #fbbf24; }}
+  .pack {{ background: #101a2b; border: 1px solid #22304a; border-radius: 12px;
+    padding: 12px 16px; font-size: 11.5px; color: #9fb0c3; margin-bottom: 14px; }}
+  .avisos {{ background: #16130a; border: 1px solid #4a3d13; border-radius: 12px;
+    padding: 10px 16px; font-size: 12px; color: #d9c58a; margin-bottom: 16px; }}
+  .avisos ul {{ margin: 6px 0 0 18px; }}
+  .avisos b {{ color: #f4d58d; }}
   header {{ display: flex; align-items: baseline; justify-content: space-between;
     flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }}
   h1 {{ font-size: 22px; font-weight: 650; letter-spacing: .2px; }}
@@ -393,6 +405,8 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
 <body>
 <div class="wrap">
   <div class="aviso"><b>DIAGNÓSTICO EDUCATIVO. NO ES CONSEJO DE INVERSIÓN.</b><br>{aviso_largo}</div>
+  {pack_html}
+  {avisos_html}
 
   <header>
     <div>
