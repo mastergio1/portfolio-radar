@@ -1,0 +1,17 @@
+# Levantar la web app local con un solo comando:  docker compose up --build
+# Luego abrir http://localhost:8000
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Puerto interno (el CMD lo expande). Ajusta workers/hilos si hace falta.
+      PORT: "8000"
+      WEB_WORKERS: "2"
+      WEB_THREADS: "4"
+      # Credenciales del BCCh para el pack bcch-fx (opcional; el gate lo bloquea
+      # hasta superar la Fase 0). Descomenta y completa cuando lo actives:
+      # BCCH_USER: "tu_usuario"
+      # BCCH_PASS: "tu_clave"
+    restart: unless-stopped

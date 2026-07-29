@@ -229,6 +229,11 @@ def crear_app() -> Flask:
     def inicio() -> str:
         return _pagina_form()
 
+    @app.get("/salud")
+    def salud():
+        # Endpoint liviano para health checks del orquestador (Docker/K8s/PaaS).
+        return {"estado": "ok", "packs": packs_disponibles()}
+
     @app.post("/analizar")
     def procesar():
         f = request.form

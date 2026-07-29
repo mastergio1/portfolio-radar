@@ -1,0 +1,18 @@
+# Fuera del contexto de build: todo lo que la imagen no necesita.
+.git
+.gitignore
+.github
+.claude
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+tests
+docs
+graphify-out
+*.md
+!README.md
+scratchpad
+.venv
+venv
+*.html

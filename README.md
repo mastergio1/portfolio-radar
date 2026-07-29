@@ -103,9 +103,35 @@ python -m radar_cartera.webapp        # http://127.0.0.1:8000  (PORT para cambia
 - **La Fase 0 es bloqueante también en la web**: un pack real sin licencia
   verificada, o uso comercial sobre una fuente que no lo concede, responde **HTTP
   403** con el motivo — no se corre el análisis.
+- **Arrastrar y soltar** los CSV, spinner mientras analiza y botón **⬇ Descargar
+  informe** (baja el HTML autocontenido para guardarlo o compartirlo).
 - El resultado es el mismo informe visual autocontenido (radar SVG, Monte Carlo,
   colas, correlación, drawdown) con el aviso legal y la nota del pack.
 - Flask es **dependencia opcional** (como `anthropic`): el núcleo no la necesita.
+
+### Despliegue (Docker / gunicorn)
+
+Para servir la web en un servidor, la imagen usa **gunicorn** (WSGI de producción)
+sobre el mismo motor. El endpoint `/salud` responde para los health checks.
+
+```bash
+# Opción A — Docker Compose (un comando):
+docker compose up --build            # -> http://localhost:8000
+
+# Opción B — Docker a mano:
+docker build -t radar-cartera .
+docker run -p 8000:8000 radar-cartera
+
+# Opción C — PaaS (Heroku/Railway/Render): usa el Procfile incluido.
+# Opción D — sin contenedor:
+pip install -r requirements-web.txt
+gunicorn --bind 0.0.0.0:8000 "radar_cartera.webapp:crear_app()"
+```
+
+Variables de entorno: `PORT` (puerto), `WEB_WORKERS`/`WEB_THREADS`/`WEB_TIMEOUT`
+(ajuste de gunicorn) y, para activar el pack oficial de FX tras superar la Fase 0,
+`BCCH_USER` / `BCCH_PASS`. La imagen corre como usuario sin privilegios y limita la
+subida a 8 MB.
 
 Datos por dimensión: `--precios` habilita 2/3/4/5/6; `--factores` añade beta/alpha/R²
 (dim 6) y los escenarios de mercado (dim 4); `--retiro-mensual` activa el

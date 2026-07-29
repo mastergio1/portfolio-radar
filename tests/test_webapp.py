@@ -27,6 +27,14 @@ def test_form_inicial(cliente):
     assert b"NO es consejo de inversi" in r.data     # disclaimer visible
 
 
+def test_salud_para_healthcheck(cliente):
+    r = cliente.get("/salud")
+    assert r.status_code == 200
+    datos = r.get_json()
+    assert datos["estado"] == "ok"
+    assert "sintetico" in datos["packs"]
+
+
 def test_analisis_con_precios_propios_renderiza_radar(cliente):
     data = {
         "cartera": _subir("examples/cartera_concentrada.csv"),

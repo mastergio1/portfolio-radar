@@ -1,0 +1,5 @@
+# Dependencias para servir la web app en producción.
+# El núcleo (numpy/pandas/scipy) + la capa web (flask) + el servidor WSGI (gunicorn).
+-r requirements.txt
+flask>=3.0
+gunicorn>=21.2
