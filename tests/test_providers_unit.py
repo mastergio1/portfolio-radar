@@ -127,7 +127,7 @@ class FallbackChainTest(unittest.TestCase):
     def test_uses_first_available_provider(self) -> None:
         first = _StubProvider("stooq", bars=ONE_BAR)
         second = _StubProvider("alphavantage", bars=ONE_BAR)
-        bars, provider = MarketData([first, second]).daily("IBM")
+        bars, provider = MarketData([first, second], use_cache=False).daily("IBM")
         self.assertEqual(provider, "stooq")
         self.assertEqual(bars, ONE_BAR)
         self.assertEqual(second.calls, [], "second provider should not be called")
@@ -135,21 +135,21 @@ class FallbackChainTest(unittest.TestCase):
     def test_falls_back_when_provider_unavailable(self) -> None:
         first = _StubProvider("stooq", error=ProviderUnavailable("blocked"))
         second = _StubProvider("alphavantage", bars=ONE_BAR)
-        bars, provider = MarketData([first, second]).daily("IBM")
+        bars, provider = MarketData([first, second], use_cache=False).daily("IBM")
         self.assertEqual(provider, "alphavantage")
         self.assertEqual(bars, ONE_BAR)
 
     def test_falls_back_on_empty_result(self) -> None:
         first = _StubProvider("stooq", bars=[])
         second = _StubProvider("alphavantage", bars=ONE_BAR)
-        _, provider = MarketData([first, second]).daily("IBM")
+        _, provider = MarketData([first, second], use_cache=False).daily("IBM")
         self.assertEqual(provider, "alphavantage")
 
     def test_raises_with_every_reason_when_all_fail(self) -> None:
         first = _StubProvider("stooq", error=ProviderUnavailable("blocked"))
         second = _StubProvider("alphavantage", error=ProviderUnavailable("no key"))
         with self.assertRaises(MarketDataError) as ctx:
-            MarketData([first, second]).daily("IBM")
+            MarketData([first, second], use_cache=False).daily("IBM")
         message = str(ctx.exception)
         self.assertIn("blocked", message)
         self.assertIn("no key", message)

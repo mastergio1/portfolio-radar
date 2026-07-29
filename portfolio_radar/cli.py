@@ -1,11 +1,8 @@
 """Command-line entry point for portfolio-radar.
 
-    python -m portfolio_radar AAPL MSFT --days 30
-    python -m portfolio_radar AAPL --provider stooq   # force a single source
-
-Run it from a network Stooq serves (e.g. your own machine) and ``stooq`` needs
-no API key or quota. From cloud/data-center networks Stooq denies downloads, so
-the default provider chain falls through to Twelve Data or Alpha Vantage.
+    python -m portfolio_radar portfolio holdings.csv
+    python -m portfolio_radar quote AAPL MSFT --days 30
+    python -m portfolio_radar cache --clear
 """
 
 from __future__ import annotations
@@ -15,8 +12,10 @@ import sys
 from datetime import date, timedelta
 
 from .alphavantage import AlphaVantageClient
+from .cache import BarCache
 from .market import MarketData
 from .models import MarketDataError
+from .portfolio import Portfolio, PortfolioError, Valuation
 from .stooq import StooqClient
 from .tiingo import TiingoClient
 from .twelvedata import TwelveDataClient
@@ -29,38 +28,117 @@ _PROVIDERS = {
 }
 
 
-def _build_market(provider: str | None) -> MarketData:
-    if provider is None:
-        return MarketData()
-    return MarketData([_PROVIDERS[provider]()])
+def _build_market(provider: str | None, no_cache: bool) -> MarketData:
+    providers = [_PROVIDERS[provider]()] if provider else None
+    return MarketData(providers=providers, use_cache=not no_cache)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="portfolio-radar",
-        description="Fetch real end-of-day market data.",
-    )
-    parser.add_argument("symbols", nargs="+", help="tickers, e.g. AAPL MSFT BTC/USD")
-    parser.add_argument(
-        "--days", type=int, default=30, help="look-back window (default: 30)"
-    )
-    parser.add_argument(
-        "--provider",
-        choices=sorted(_PROVIDERS),
-        help="force one provider instead of the fallback chain",
-    )
-    parser.add_argument(
-        "--verbose", action="store_true", help="print every bar, not just the latest"
-    )
-    args = parser.parse_args(argv)
+def _money(value: float) -> str:
+    return f"{value:>14,.2f}"
 
-    market = _build_market(args.provider)
+
+def _signed(value: float | None, width: int = 12) -> str:
+    if value is None:
+        return " " * (width - 1) + "-"
+    return f"{value:>+{width},.2f}"
+
+
+def _pct(value: float | None, width: int = 8) -> str:
+    if value is None:
+        return " " * (width - 1) + "-"
+    return f"{value:>+{width - 1}.2f}%"
+
+
+def _print_portfolio(valuation: Valuation, show_provider: bool) -> None:
+    header = (
+        f"{'SYMBOL':<10}{'QTY':>10}{'COST':>12}{'LAST':>12}"
+        f"{'VALUE':>15}{'P&L':>13}{'P&L%':>9}{'DAY':>13}{'DAY%':>9}{'WEIGHT':>9}"
+    )
+    print(header)
+    print("-" * len(header))
+
+    for pos in valuation.positions:
+        print(
+            f"{pos.symbol:<10}"
+            f"{pos.position.quantity:>10,.4g}"
+            f"{pos.position.cost_basis:>12,.2f}"
+            f"{pos.last.close:>12,.2f}"
+            f"{_money(pos.market_value)}"
+            f"{_signed(pos.pnl, 13)}"
+            f"{_pct(pos.pnl_pct, 9)}"
+            f"{_signed(pos.day_change, 13)}"
+            f"{_pct(pos.day_change_pct, 9)}"
+            f"{_pct(valuation.weight(pos), 9)}"
+        )
+
+    print("-" * len(header))
+    print(
+        f"{'TOTAL':<10}{'':>10}{valuation.cost:>12,.2f}{'':>12}"
+        f"{_money(valuation.market_value)}"
+        f"{_signed(valuation.pnl, 13)}"
+        f"{_pct(valuation.pnl_pct, 9)}"
+        f"{_signed(valuation.day_change, 13)}"
+        f"{_pct(valuation.day_change_pct, 9)}"
+        f"{_pct(100.0 if valuation.positions else None, 9)}"
+    )
+
+    if valuation.positions:
+        as_of = max(p.last.date for p in valuation.positions)
+        print(f"\nPrecios al {as_of}.")
+        if show_provider:
+            sources = sorted({p.provider for p in valuation.positions})
+            print(f"Fuentes: {', '.join(sources)}")
+
+    if valuation.failures:
+        print(f"\nNo se pudo valorar {len(valuation.failures)} posición(es):",
+              file=sys.stderr)
+        for symbol, reason in valuation.failures:
+            first_line = reason.splitlines()[0]
+            print(f"  {symbol}: {first_line}", file=sys.stderr)
+
+
+def _cmd_portfolio(args) -> int:
+    try:
+        portfolio = Portfolio.load(args.holdings)
+    except PortfolioError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    market = _build_market(args.provider, args.no_cache)
+    valuation = portfolio.value(market, refresh=args.refresh)
+
+    if not valuation.positions:
+        print("error: no se pudo valorar ninguna posición", file=sys.stderr)
+        for symbol, reason in valuation.failures:
+            print(f"  {symbol}: {reason.splitlines()[0]}", file=sys.stderr)
+        return 1
+
+    _print_portfolio(valuation, show_provider=args.show_provider)
+
+    if args.movers:
+        ranked = [p for p in valuation.by_day_change() if p.day_change_pct is not None]
+        if ranked:
+            print("\nMayor movimiento del día:")
+            for pos in ranked[: args.movers]:
+                print(f"  {pos.symbol:<10}{_pct(pos.day_change_pct)}"
+                      f"{_signed(pos.day_change, 13)}")
+            if len(ranked) > args.movers:
+                print("  ...")
+                for pos in ranked[-args.movers:]:
+                    print(f"  {pos.symbol:<10}{_pct(pos.day_change_pct)}"
+                          f"{_signed(pos.day_change, 13)}")
+
+    return 1 if valuation.failures else 0
+
+
+def _cmd_quote(args) -> int:
+    market = _build_market(args.provider, args.no_cache)
     start = date.today() - timedelta(days=args.days)
     failures = 0
 
     for symbol in args.symbols:
         try:
-            bars, provider = market.daily(symbol, start=start)
+            bars, provider = market.daily(symbol, start=start, refresh=args.refresh)
         except MarketDataError as exc:
             failures += 1
             print(f"{symbol}: FAILED\n  {exc}", file=sys.stderr)
@@ -69,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
         first, last = bars[0], bars[-1]
         change = (last.close - first.close) / first.close * 100
         print(
-            f"{symbol:10s} {provider:13s} {len(bars):3d} bars  "
+            f"{symbol:10s} {provider:20s} {len(bars):3d} bars  "
             f"{first.date} -> {last.date}  "
             f"close {last.close:,.2f}  ({change:+.2f}% over window)"
         )
@@ -82,6 +160,76 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
     return 1 if failures else 0
+
+
+def _cmd_cache(args) -> int:
+    cache = BarCache()
+    if args.clear:
+        removed = cache.clear()
+        print(f"Borradas {removed} entradas de {cache.directory}")
+        return 0
+
+    try:
+        entries = sorted(cache.directory.glob("*.json"))
+    except OSError:
+        entries = []
+    print(f"Directorio: {cache.directory}")
+    print(f"Entradas:   {len(entries)}")
+    for entry in entries:
+        print(f"  {entry.stem}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="portfolio-radar", description="Portfolio tracking on real market data."
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--provider",
+        choices=sorted(_PROVIDERS),
+        help="force one provider instead of the fallback chain",
+    )
+    common.add_argument(
+        "--refresh", action="store_true", help="ignore cached data and refetch"
+    )
+    common.add_argument(
+        "--no-cache", action="store_true", help="neither read nor write the cache"
+    )
+
+    p_portfolio = subparsers.add_parser(
+        "portfolio", parents=[common], help="value a holdings file"
+    )
+    p_portfolio.add_argument("holdings", help="path to a .csv or .json holdings file")
+    p_portfolio.add_argument(
+        "--movers", type=int, default=0, metavar="N",
+        help="also list the N biggest daily movers at each end",
+    )
+    p_portfolio.add_argument(
+        "--show-provider", action="store_true", help="report which sources were used"
+    )
+    p_portfolio.set_defaults(func=_cmd_portfolio)
+
+    p_quote = subparsers.add_parser(
+        "quote", parents=[common], help="fetch bars for individual symbols"
+    )
+    p_quote.add_argument("symbols", nargs="+", help="tickers, e.g. AAPL MSFT BTC/USD")
+    p_quote.add_argument(
+        "--days", type=int, default=30, help="look-back window (default: 30)"
+    )
+    p_quote.add_argument(
+        "--verbose", action="store_true", help="print every bar, not just the latest"
+    )
+    p_quote.set_defaults(func=_cmd_quote)
+
+    p_cache = subparsers.add_parser("cache", help="inspect or clear the cache")
+    p_cache.add_argument("--clear", action="store_true", help="delete all entries")
+    p_cache.set_defaults(func=_cmd_cache)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
 
 
 if __name__ == "__main__":

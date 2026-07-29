@@ -46,7 +46,9 @@ MAX_LOOKAHEAD = timedelta(days=1)
 class RealMarketDataTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.market = MarketData()
+        # Caching off: this test exists to prove live fetching works, so it
+        # must never be satisfied by a previous run's data on disk.
+        cls.market = MarketData(use_cache=False)
         cls.fetched: dict[str, tuple[list[Bar], str]] = {}
         for symbol in SYMBOLS:
             cls.fetched[symbol] = cls.market.daily(
@@ -118,7 +120,7 @@ class RealMarketDataTest(unittest.TestCase):
 
 def _main() -> int:
     print("Fetching REAL end-of-day market data ...\n")
-    market = MarketData()
+    market = MarketData(use_cache=False)
     for symbol in SYMBOLS:
         try:
             bars, provider = market.daily(

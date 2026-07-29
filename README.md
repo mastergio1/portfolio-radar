@@ -2,41 +2,104 @@
 
 Herramientas ligeras de datos de mercado para seguimiento de carteras.
 
-## Uso
+## Uso rápido
 
-`MarketData` obtiene datos reales de fin de día (OHLCV) sin atarte a un solo
-proveedor: los intenta en orden y, si uno no puede servir la petición (bloqueo
-de red, límite de tasa, falta de clave), pasa automáticamente al siguiente.
+Describe lo que tienes en un CSV:
 
-```python
-from datetime import date, timedelta
-from portfolio_radar import MarketData
-
-md = MarketData()
-bars, provider = md.daily("IBM", start=date.today() - timedelta(days=30))
-print(f"{len(bars)} barras vía {provider}; último cierre {bars[-1].close}")
+```csv
+symbol,quantity,cost_basis
+AAPL,25,310.50
+IBM,40,198.20
+QQQ,15,640.00
+BTC/USD,0.5,58000
 ```
 
-Los tickers se traducen a la convención de cada proveedor automáticamente
-(`IBM` → `ibm.us` en Stooq, `AAPL` en Alpha Vantage).
+Y valóralo contra el mercado real:
+
+```bash
+python -m portfolio_radar portfolio holdings.csv
+```
+
+```
+SYMBOL           QTY        COST        LAST          VALUE          P&L     P&L%          DAY     DAY%   WEIGHT
+----------------------------------------------------------------------------------------------------------------
+AAPL              25      310.50      338.19      8,454.75      +692.25   +8.92%       -47.25   -0.56%  +14.23%
+IBM               40      198.20      226.44      9,057.60    +1,129.60  +14.25%       -44.40   -0.49%  +15.25%
+QQQ               15      640.00      661.63      9,924.45      +324.45   +3.38%      -207.90   -2.05%  +16.71%
+BTC/USD          0.5   58,000.00   63,927.57     31,963.78    +2,963.78  +10.22%        +6.28   +0.02%  +53.81%
+----------------------------------------------------------------------------------------------------------------
+TOTAL                  54,290.50                 59,400.58    +5,110.08   +9.41%      -293.26   -0.49% +100.00%
+```
+
+`cost_basis` es el precio pagado **por unidad**. Se acepta también JSON, y
+nombres de columna alternativos (`ticker`, `shares`, `price`). Se asume una
+sola moneda: mezclar divisas requeriría conversión FX, que esto no hace.
+
+Una posición que no se pueda valorar no tumba el informe — se lista aparte al
+final y los totales la excluyen.
 
 ## CLI
 
 ```bash
-python -m portfolio_radar AAPL IBM QQQ BTC/USD --days 30
-python -m portfolio_radar AAPL --provider stooq --verbose
+# Valorar la cartera, con los 2 mayores movimientos de cada extremo
+python -m portfolio_radar portfolio holdings.csv --movers 2 --show-provider
+
+# Consultar símbolos sueltos
+python -m portfolio_radar quote AAPL IBM BTC/USD --days 30 --verbose
+
+# Gestionar el caché
+python -m portfolio_radar cache
+python -m portfolio_radar cache --clear
 ```
+
+Opciones comunes: `--refresh` (ignora el caché), `--no-cache`, `--provider`.
+
+## Como librería
+
+```python
+from portfolio_radar import MarketData, Portfolio
+
+bars, provider = MarketData().daily("IBM")
+print(f"{len(bars)} barras vía {provider}; último cierre {bars[-1].close}")
+
+valuation = Portfolio.load("holdings.csv").value()
+print(f"Valor {valuation.market_value:,.2f}  P&L {valuation.pnl:+,.2f}")
+for position in valuation.by_day_change():
+    print(position.symbol, position.day_change_pct)
+```
+
+Los tickers se traducen a la convención de cada proveedor automáticamente
+(`BRK.B` → `brk-b.us` en Stooq, `AAPL` en el resto).
+
+## Caché
+
+Los datos de cierre cambian una vez al día, pero las cuotas gratuitas son
+ajustadas — Twelve Data permite unas 8 peticiones por minuto, así que una
+cartera de doce posiciones agota el margen del minuto en una sola pasada. El
+caché en disco convierte las ejecuciones repetidas en cero peticiones:
+
+```
+1ª ejecución (caché frío)    1.33s
+2ª ejecución (caché caliente) 0.18s
+```
+
+Entradas en JSON bajo `~/.cache/portfolio-radar` (o `PORTFOLIO_RADAR_CACHE`),
+con 12 horas de validez. Fáciles de inspeccionar o borrar a mano.
 
 ## Proveedores
 
 Se intentan en este orden; el primero que pueda servir la petición gana.
 
-| Proveedor | Clave | Cuota gratuita | Cobertura |
-|---|---|---|---|
-| **Stooq** | no requiere | sin límite | Amplia, pero **deniega descargas a 2026-07-29** (ver abajo). |
-| **Twelve Data** | opcional | ~800/día | Acciones, ETFs, índices, divisas, cripto, internacional. |
-| **Tiingo** | requerida | ~1000/día | Acciones y ETFs. Único con precios ajustados. |
-| **Alpha Vantage** | opcional | ~25/día | Acciones y ETFs. |
+| Orden | Proveedor | Clave | Cuota gratuita | Cobertura |
+|---|---|---|---|---|
+| 1 | **Twelve Data** | opcional | ~800/día | Acciones, ETFs, índices, divisas, cripto, internacional. |
+| 2 | **Tiingo** | requerida | ~1000/día | Acciones y ETFs. Único con precios ajustados. |
+| 3 | **Alpha Vantage** | opcional | ~25/día | Acciones y ETFs. |
+| 4 | **Stooq** | no requiere | sin límite | Amplia, pero **deniega descargas a 2026-07-29** (ver abajo). |
+
+Stooq va al final a pesar de no requerir clave: medido, tenerlo primero costaba
+**1,23s por símbolo** para un fallo garantizado — 19 segundos desperdiciados en
+una cartera de 15 posiciones.
 
 ```bash
 export TWELVEDATA_API_KEY=tu_clave      # recomendado
@@ -91,10 +154,10 @@ del servidor de Stooq, posiblemente por exigir cuenta registrada.
 que resuelve por Twelve Data:
 
 ```bash
-python -m portfolio_radar AAPL MSFT --verbose
+python -m portfolio_radar quote AAPL MSFT --verbose
 ```
 
-Stooq se mantiene primero en la cadena porque no requiere clave ni cuota, y
+Stooq se mantiene al final de la cadena porque no requiere clave ni cuota, y
 volverá a funcionar solo si esa política cambia. El proyecto no intenta
 esquivarla: la negativa es una decisión de acceso de Stooq y se respeta.
 
@@ -120,7 +183,9 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 
 # Solo unitarios, sin red
-python -m unittest tests.test_stooq_unit tests.test_providers_unit -v
+python -m unittest tests.test_stooq_unit tests.test_providers_unit \
+  tests.test_twelvedata_unit tests.test_tiingo_unit \
+  tests.test_cache_unit tests.test_portfolio_unit -v
 
 # Integración con datos REALES, con resumen legible
 python -m tests.test_real_data
