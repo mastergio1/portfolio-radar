@@ -293,8 +293,29 @@ def _panel_laboratorio(lab) -> str:
     </div>"""
 
 
+_BOTON_DESCARGA = """
+<button id="dl-btn" title="Descargar este informe (HTML autocontenido)">⬇ Descargar informe</button>
+<script>
+(function(){
+  var b = document.getElementById('dl-btn');
+  if (!b) return;
+  b.addEventListener('click', function(){
+    b.remove();  // no incluir el propio boton en el archivo descargado
+    var html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+    var blob = new Blob([html], {type: 'text/html'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'radar-cartera-informe.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+})();
+</script>"""
+
+
 def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, laboratorio=None,
-                 encabezado_pack: str | None = None, avisos: list[str] | None = None, **dims) -> str:
+                 encabezado_pack: str | None = None, avisos: list[str] | None = None,
+                 boton_descarga: bool = False, **dims) -> str:
     ejes = _ejes(dims)
     radar = _radar_svg(ejes)
     tarjetas = "".join(_tarjeta(e) for e in ejes)
@@ -308,6 +329,8 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
     if avisos:
         items = "".join(f"<li>{_c(a)}</li>" for a in avisos)
         avisos_html = f'<div class="avisos"><b>Avisos del análisis:</b><ul>{items}</ul></div>'
+    # Boton flotante de descarga (solo en la web; el informe ya es autocontenido).
+    descarga_html = _BOTON_DESCARGA if boton_descarga else ""
 
     return f"""<!doctype html>
 <html lang="es">
@@ -396,6 +419,11 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
   .lab-excl li {{ font-size: 11.5px; color: #9fb0c3; margin-bottom: 3px; }}
   footer {{ margin-top: 22px; padding-top: 14px; border-top: 1px solid #1f2937;
     color: #6b7688; font-size: 11.5px; text-align: center; }}
+  #dl-btn {{ position: fixed; right: 18px; bottom: 18px; z-index: 40; background: #2dd4bf;
+    color: #06231f; border: none; border-radius: 999px; padding: 11px 18px; font-size: 13.5px;
+    font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.45); font-family: inherit; }}
+  #dl-btn:hover {{ background: #34e0cb; }}
+  @media print {{ #dl-btn {{ display: none; }} }}
   @media (max-width: 820px) {{
     .top {{ grid-template-columns: 1fr; }}
     .card-grid, .detalle-grid {{ grid-template-columns: 1fr; }}
@@ -440,5 +468,6 @@ def informe_html(moneda_base: str, series: dict | None = None, narrativa=None, l
 
   <footer>{_c(AVISO_CORTO)} · Cálculos deterministas (numpy/pandas/scipy) · datos de ejemplo sintéticos</footer>
 </div>
+{descarga_html}
 </body>
 </html>"""

@@ -70,7 +70,57 @@ _ESTILO = """
   a { color: #2dd4bf; }
   code { background: #0e1420; border: 1px solid #26324a; border-radius: 5px; padding: 1px 5px;
     font-size: 12px; color: #9fd8ce; }
+  .dz { position: relative; border: 1.5px dashed #2c3b57; border-radius: 10px; background: #0e1420;
+    padding: 16px 14px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .dz.over { border-color: #2dd4bf; background: #0f1a1c; }
+  .dz.filled { border-style: solid; border-color: #2dd4bf66; background: #0f1a1c; }
+  .dz input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+    padding: 0; margin: 0; border: 0; cursor: pointer; }
+  .dz-txt { font-size: 12.5px; color: #8b97a8; pointer-events: none; }
+  .dz-txt b { color: #cbd5e1; }
+  .dz-ico { display: block; font-size: 18px; color: #2dd4bf; margin-bottom: 2px; }
+  .dz-file { margin-top: 6px; font-size: 12px; color: #2dd4bf; font-weight: 600; word-break: break-all; }
+  .overlay { position: fixed; inset: 0; background: rgba(11,15,23,.9); z-index: 50;
+    display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .overlay.on { display: flex; }
+  .spinner { width: 46px; height: 46px; border: 4px solid #1f2937; border-top-color: #2dd4bf;
+    border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay-txt { color: #9fb0c3; font-size: 13.5px; }
 """
+
+
+def _dropzone(name: str, texto: str, requerido: bool = False) -> str:
+    """Zona de arrastrar-y-soltar alrededor de un <input type=file> (JS la anima)."""
+    req = " required" if requerido else ""
+    return (f'<div class="dz" data-dz>'
+            f'<input type="file" name="{name}" accept=".csv"{req}>'
+            f'<div class="dz-txt"><span class="dz-ico">⬆</span>{texto} '
+            f'o <b>haz clic</b><div class="dz-file"></div></div></div>')
+
+
+_SCRIPT = """
+<script>
+(function(){
+  document.querySelectorAll('[data-dz]').forEach(function(dz){
+    var inp = dz.querySelector('input[type=file]');
+    var out = dz.querySelector('.dz-file');
+    function show(){
+      if (inp.files && inp.files.length){ dz.classList.add('filled'); out.textContent = '✓ ' + inp.files[0].name; }
+      else { dz.classList.remove('filled'); out.textContent = ''; }
+    }
+    inp.addEventListener('change', show);
+    ['dragenter','dragover'].forEach(function(ev){
+      dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave','drop'].forEach(function(ev){
+      dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function(e){
+      if (e.dataTransfer.files.length){ inp.files = e.dataTransfer.files; show(); } });
+  });
+  var form = document.querySelector('form'), ov = document.getElementById('ov');
+  if (form && ov){ form.addEventListener('submit', function(){ ov.classList.add('on'); }); }
+})();
+</script>"""
 
 _DISCLAIMER = (
     '<div class="aviso"><b>AVISO — LÉASE PRIMERO.</b> Radar de Cartera es una herramienta de '
@@ -104,7 +154,7 @@ def _pagina_form(error: str = "", valores: dict | None = None) -> str:
   <fieldset>
     <legend>Tu cartera (obligatorio)</legend>
     <label>Archivo CSV de posiciones <span class="hint">— columnas: <code>instrumento, monto[, moneda]</code></span></label>
-    <input type="file" name="cartera" accept=".csv" required>
+    {_dropzone("cartera", "Arrastra tu CSV aquí", requerido=True)}
     <div class="row">
       <div>
         <label>Moneda base <span class="hint">(o la del pack)</span></label>
@@ -122,7 +172,7 @@ def _pagina_form(error: str = "", valores: dict | None = None) -> str:
     <label>Pack de mercado <span class="hint">— fuente + nota regulatoria + Fase 0</span></label>
     <select name="pack">{_opciones_pack(v.get('pack'))}</select>
     <label>…o sube precios propios (CSV) <span class="hint">— fecha + una columna por instrumento</span></label>
-    <input type="file" name="precios" accept=".csv">
+    {_dropzone("precios", "Arrastra el CSV de precios")}
     <div class="row">
       <div><label>Desde <span class="hint">(packs en línea)</span></label>
         <input type="text" name="desde" placeholder="2023-01-01" value="{v.get('desde','')}"></div>
@@ -136,9 +186,9 @@ def _pagina_form(error: str = "", valores: dict | None = None) -> str:
   <fieldset>
     <legend>Extras (opcional)</legend>
     <label>Factores (CSV) <span class="hint">— para beta / R² de mercado</span></label>
-    <input type="file" name="factores" accept=".csv">
+    {_dropzone("factores", "Arrastra el CSV de factores")}
     <label>Series FX (CSV) <span class="hint">— descompone la varianza del 7.º eje</span></label>
-    <input type="file" name="fx_series" accept=".csv">
+    {_dropzone("fx_series", "Arrastra el CSV de series FX")}
     <div class="row">
       <div><label>Confianza VaR/CVaR</label>
         <input type="number" name="confianza" step="0.01" min="0.51" max="0.99" value="{v.get('confianza','0.95')}"></div>
@@ -151,7 +201,11 @@ def _pagina_form(error: str = "", valores: dict | None = None) -> str:
 
   <button class="btn" type="submit">Analizar mi cartera →</button>
 </form>
-</div></body></html>"""
+</div>
+<div class="overlay" id="ov"><div class="spinner"></div>
+  <div class="overlay-txt">Analizando tu cartera…</div></div>
+{_SCRIPT}
+</body></html>"""
 
 
 def _pagina_error(titulo: str, mensaje: str, codigo: int) -> Response:
@@ -208,7 +262,8 @@ def crear_app() -> Flask:
             encabezado = encabezado_pack(res.pack).replace("\n", "<br>")
         html = informe_html(
             res.moneda_base, series=res.series, narrativa=res.narrativa,
-            laboratorio=res.laboratorio, encabezado_pack=encabezado, avisos=res.avisos, **res.dims,
+            laboratorio=res.laboratorio, encabezado_pack=encabezado, avisos=res.avisos,
+            boton_descarga=True, **res.dims,
         )
         return Response(html, mimetype="text/html")
 
