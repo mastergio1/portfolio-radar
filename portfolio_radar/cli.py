@@ -50,7 +50,8 @@ def _pct(value: float | None, width: int = 8) -> str:
     return f"{value:>+{width - 1}.2f}%"
 
 
-def _print_portfolio(valuation: Valuation, show_provider: bool) -> None:
+def _print_portfolio(valuation: Valuation, show_provider: bool,
+                     explain: bool = False) -> None:
     header = (
         f"{'SYMBOL':<10}{'QTY':>10}{'COST':>12}{'LAST':>12}"
         f"{'VALUE':>15}{'P&L':>13}{'P&L%':>9}{'DAY':>13}{'DAY%':>9}{'WEIGHT':>9}"
@@ -73,8 +74,12 @@ def _print_portfolio(valuation: Valuation, show_provider: bool) -> None:
         )
 
     print("-" * len(header))
+    # A total computed from only some of the holdings is not the portfolio's
+    # value. Label it so it can never be mistaken for one.
+    partial = bool(valuation.failures)
+    label = "PARCIAL" if partial else "TOTAL"
     print(
-        f"{'TOTAL':<10}{'':>10}{valuation.cost:>12,.2f}{'':>12}"
+        f"{label:<10}{'':>10}{valuation.cost:>12,.2f}{'':>12}"
         f"{_money(valuation.market_value)}"
         f"{_signed(valuation.pnl, 13)}"
         f"{_pct(valuation.pnl_pct, 9)}"
@@ -82,6 +87,14 @@ def _print_portfolio(valuation: Valuation, show_provider: bool) -> None:
         f"{_pct(valuation.day_change_pct, 9)}"
         f"{_pct(100.0 if valuation.positions else None, 9)}"
     )
+
+    if partial:
+        priced = len(valuation.positions)
+        total = priced + len(valuation.failures)
+        print(
+            f"\n*** CIFRAS INCOMPLETAS: {priced} de {total} posiciones valoradas. ***\n"
+            f"*** Los totales y pesos de arriba EXCLUYEN las que fallaron.    ***"
+        )
 
     if valuation.positions:
         as_of = max(p.last.date for p in valuation.positions)
@@ -91,11 +104,55 @@ def _print_portfolio(valuation: Valuation, show_provider: bool) -> None:
             print(f"Fuentes: {', '.join(sources)}")
 
     if valuation.failures:
-        print(f"\nNo se pudo valorar {len(valuation.failures)} posición(es):",
-              file=sys.stderr)
-        for symbol, reason in valuation.failures:
-            first_line = reason.splitlines()[0]
-            print(f"  {symbol}: {first_line}", file=sys.stderr)
+        _print_failures(valuation, explain=explain)
+
+
+# Signatures that identify why a provider refused, mapped to the fix.
+_MISSING_KEY_HINTS = ("demo", "requires an api key", "api key")
+
+
+def _print_failures(valuation: Valuation, explain: bool) -> None:
+    """Report failures cause-first.
+
+    Repeating four provider messages per symbol buries the one thing the user
+    can act on. Summarise the dominant cause, then offer the detail behind a
+    flag.
+    """
+    failures = valuation.failures
+    symbols = [symbol for symbol, _ in failures]
+    print(
+        f"\nNo se pudo valorar {len(failures)} de "
+        f"{len(failures) + len(valuation.positions)} posiciones.",
+        file=sys.stderr,
+    )
+
+    key_bound = [
+        symbol for symbol, reason in failures
+        if any(hint in reason.lower() for hint in _MISSING_KEY_HINTS)
+    ]
+
+    if len(key_bound) == len(failures):
+        print(
+            "\nCausa: los proveedores no cubren estos símbolos sin clave de API.\n"
+            "Las claves 'demo' incorporadas solo sirven unos pocos símbolos de\n"
+            "muestra. Una clave gratuita resuelve todos de una vez:\n"
+            "\n"
+            "  export TWELVEDATA_API_KEY=tu_clave   https://twelvedata.com/pricing\n"
+            "\n"
+            "Es gratuita y cubre acciones, ETFs, índices, divisas y cripto.",
+            file=sys.stderr,
+        )
+
+    print(f"\nSímbolos afectados: {', '.join(symbols)}", file=sys.stderr)
+
+    if explain:
+        print("\nDetalle por proveedor:", file=sys.stderr)
+        for symbol, reason in failures:
+            print(f"\n  {symbol}:", file=sys.stderr)
+            for line in reason.splitlines()[1:] or reason.splitlines()[:1]:
+                print(f"    {line.strip()}", file=sys.stderr)
+    else:
+        print("\nDetalle completo por proveedor: --explain", file=sys.stderr)
 
 
 def _cmd_portfolio(args) -> int:
@@ -114,7 +171,8 @@ def _cmd_portfolio(args) -> int:
             print(f"  {symbol}: {reason.splitlines()[0]}", file=sys.stderr)
         return 1
 
-    _print_portfolio(valuation, show_provider=args.show_provider)
+    _print_portfolio(valuation, show_provider=args.show_provider,
+                     explain=args.explain)
 
     if args.movers:
         ranked = [p for p in valuation.by_day_change() if p.day_change_pct is not None]
@@ -288,6 +346,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_portfolio.add_argument(
         "--show-provider", action="store_true", help="report which sources were used"
+    )
+    p_portfolio.add_argument(
+        "--explain", action="store_true",
+        help="show every provider's reason for each failed position",
     )
     p_portfolio.set_defaults(func=_cmd_portfolio)
 
