@@ -47,10 +47,17 @@ python -m portfolio_radar portfolio holdings.csv --movers 2 --show-provider
 # Consultar símbolos sueltos
 python -m portfolio_radar quote AAPL IBM BTC/USD --days 30 --verbose
 
+# Comprobar qué proveedores funcionan
+python -m portfolio_radar doctor
+
 # Gestionar el caché
 python -m portfolio_radar cache
 python -m portfolio_radar cache --clear
 ```
+
+`doctor` hace una petición real a cada proveedor y reporta cuáles sirven datos,
+cuáles necesitan clave y cuáles fallan. Es el primer comando que conviene
+ejecutar tras instalar.
 
 Opciones comunes: `--refresh` (ignora el caché), `--no-cache`, `--provider`.
 

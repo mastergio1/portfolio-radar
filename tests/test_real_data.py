@@ -34,7 +34,13 @@ if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
     os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
 
 
-from portfolio_radar import Bar, MarketData  # noqa: E402
+from portfolio_radar import (  # noqa: E402
+    Bar,
+    MarketData,
+    MarketDataError,
+    ProviderUnavailable,
+    TiingoClient,
+)
 
 # Defaults span equities, an ETF, crypto and forex, and are chosen to be
 # reachable with the providers' built-in demo keys (no credentials needed).
@@ -125,6 +131,61 @@ class RealMarketDataTest(unittest.TestCase):
                     )
 
 
+class TiingoLiveTest(unittest.TestCase):
+    """Closes the one provider gap: Tiingo has no demo key.
+
+    Without TIINGO_API_KEY these skip, and the Tiingo client stays verified
+    only against its documented payload shape. Set the key and this exercises
+    the real service, including the adjusted-price path no other provider has.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not os.environ.get("TIINGO_API_KEY"):
+            raise unittest.SkipTest(
+                "TIINGO_API_KEY not set — free key at https://www.tiingo.com"
+            )
+        cls.client = TiingoClient()
+        cls.start = date.today() - timedelta(days=30)
+
+        # Fail once, clearly, on a rejected key rather than letting every test
+        # below fail for a reason that has nothing to do with what it asserts.
+        try:
+            cls.client.daily("AAPL", start=cls.start)
+        except ProviderUnavailable as exc:
+            raise AssertionError(
+                f"TIINGO_API_KEY is set but Tiingo rejected it: {exc}"
+            ) from exc
+
+    def test_returns_recent_bars(self) -> None:
+        bars = self.client.daily("AAPL", start=self.start)
+        self.assertGreater(len(bars), 0)
+        latest = max(b.date for b in bars)
+        self.assertGreaterEqual(latest, date.today() - MAX_STALENESS)
+
+    def test_bars_are_consistent_and_ordered(self) -> None:
+        bars = self.client.daily("AAPL", start=self.start)
+        dates = [b.date for b in bars]
+        self.assertEqual(dates, sorted(dates))
+        for bar in bars:
+            self.assertTrue(bar.is_valid, f"OHLC inconsistency: {bar}")
+            self.assertGreater(bar.close, 0.0)
+
+    def test_adjusted_prices_are_served(self) -> None:
+        """The reason Tiingo is in the chain at all."""
+        raw = self.client.daily("AAPL", start=self.start, adjusted=False)
+        adjusted = self.client.daily("AAPL", start=self.start, adjusted=True)
+        self.assertEqual(len(raw), len(adjusted))
+        for bar in adjusted:
+            self.assertTrue(bar.is_valid, f"adjusted OHLC inconsistency: {bar}")
+            self.assertGreater(bar.close, 0.0)
+
+    def test_unknown_ticker_is_a_data_error_not_a_provider_failure(self) -> None:
+        with self.assertRaises(MarketDataError) as ctx:
+            self.client.daily("ZZZZNOTAREALTICKER")
+        self.assertNotIsInstance(ctx.exception, ProviderUnavailable)
+
+
 def _main() -> int:
     print("Fetching REAL end-of-day market data ...\n")
     market = MarketData(use_cache=False)
@@ -145,9 +206,12 @@ def _main() -> int:
         )
 
     print("\nRunning assertion suite:\n")
-    result = unittest.TextTestRunner(verbosity=2).run(
-        unittest.TestLoader().loadTestsFromTestCase(RealMarketDataTest)
-    )
+    loader = unittest.TestLoader()
+    suite = unittest.TestSuite([
+        loader.loadTestsFromTestCase(RealMarketDataTest),
+        loader.loadTestsFromTestCase(TiingoLiveTest),
+    ])
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
 
 

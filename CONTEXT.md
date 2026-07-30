@@ -522,7 +522,7 @@ mecanismo.
 | **Sin reintentos** | Bajo | Un fallo de red transitorio salta al siguiente proveedor en vez de reintentar. |
 | **Solo datos de fin de día** | Por diseño | No hay precios intradía ni en tiempo real. |
 | **Sin historial de operaciones** | Medio | Una posición es cantidad + precio medio. No hay compras sucesivas, ventas parciales ni dividendos. |
-| **Tiingo sin verificar en vivo** | Bajo | No tiene clave `demo`; su ruta de éxito está probada contra el formato documentado, no contra el servicio. Se confirmó que es alcanzable (responde 403 por falta de clave, no bloqueo). |
+| **Tiingo sin verificar en vivo** | Bajo, y resoluble en 1 min | No tiene clave `demo`. Con `TIINGO_API_KEY` definida, `TiingoLiveTest` verifica el servicio real —incluidos los precios ajustados— y `python -m portfolio_radar doctor` lo comprueba de un vistazo. Sin clave, esas pruebas se saltan limpiamente. |
 
 ---
 

@@ -64,6 +64,14 @@ class StooqChallengeError(StooqError):
     """The anti-bot proof-of-work challenge could not be solved/cleared."""
 
 
+class StooqUnreachable(StooqError, ProviderUnavailable):
+    """A transport-level failure reaching Stooq (refused, timed out, DNS).
+
+    Distinct from :class:`StooqAccessDenied`, which is Stooq answering and
+    refusing. Both are :class:`ProviderUnavailable` so the chain moves on.
+    """
+
+
 class StooqAccessDenied(StooqError, ProviderUnavailable):
     """Stooq denied the request even though the challenge was cleared.
 
@@ -116,25 +124,40 @@ class StooqClient:
         c = c_match.group(1)
         difficulty = int(d_match.group(1))
         n = _solve_proof_of_work(c, difficulty, self.max_pow_iterations)
-        resp = self.session.post(
-            f"{self.origin}/__verify",
-            data={"c": c, "n": n},
-            headers={"Referer": referer},
-            timeout=self.timeout,
-        )
+        try:
+            resp = self.session.post(
+                f"{self.origin}/__verify",
+                data={"c": c, "n": n},
+                headers={"Referer": referer},
+                timeout=self.timeout,
+            )
+        except requests.RequestException as exc:
+            raise StooqUnreachable(f"stooq verify failed: {exc}") from exc
         if resp.status_code != 200 or resp.text.strip().lower() != "ok":
             raise StooqChallengeError(
                 f"verify rejected proof-of-work (status={resp.status_code}, "
                 f"body={resp.text[:80]!r})"
             )
 
+    def _get(self, url: str) -> requests.Response:
+        """GET ``url``, reporting transport failures as ProviderUnavailable.
+
+        A refused connection or timeout means "try another provider", the same
+        as a quota or a missing key — never an unhandled exception escaping
+        into the caller's fallback chain.
+        """
+        try:
+            return self.session.get(url, timeout=self.timeout)
+        except requests.RequestException as exc:
+            raise StooqUnreachable(f"stooq request failed: {exc}") from exc
+
     def _get_text(self, path: str) -> str:
         """GET ``path`` from Stooq, transparently clearing the challenge once."""
         url = f"{self.origin}{path}"
-        resp = self.session.get(url, timeout=self.timeout)
+        resp = self._get(url)
         if _CHALLENGE_MARKER in resp.text:
             self._clear_challenge(resp.text, referer=url)
-            resp = self.session.get(url, timeout=self.timeout)
+            resp = self._get(url)
             if _CHALLENGE_MARKER in resp.text:
                 raise StooqChallengeError("still challenged after verify")
 

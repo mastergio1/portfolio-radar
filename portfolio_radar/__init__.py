@@ -16,6 +16,7 @@ from .stooq import (
     StooqChallengeError,
     StooqClient,
     StooqError,
+    StooqUnreachable,
 )
 from .tiingo import TiingoClient
 from .twelvedata import TwelveDataClient
@@ -39,4 +40,5 @@ __all__ = [
     "StooqError",
     "StooqAccessDenied",
     "StooqChallengeError",
+    "StooqUnreachable",
 ]

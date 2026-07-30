@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import date, timedelta
 
@@ -162,6 +163,84 @@ def _cmd_quote(args) -> int:
     return 1 if failures else 0
 
 
+# Symbols each provider can serve on its free/demo tier, used to prove that a
+# provider is genuinely returning data rather than merely answering.
+_PROBE_SYMBOLS = {
+    "twelvedata": "AAPL",
+    "tiingo": "AAPL",
+    "alphavantage": "IBM",
+    "stooq": "aapl.us",
+}
+
+_KEY_ENV = {
+    "twelvedata": "TWELVEDATA_API_KEY",
+    "tiingo": "TIINGO_API_KEY",
+    "alphavantage": "ALPHAVANTAGE_API_KEY",
+}
+
+
+def _key_state(name: str) -> str:
+    env = _KEY_ENV.get(name)
+    if env is None:
+        return "n/a"
+    value = os.environ.get(env, "")
+    if not value:
+        # Alpha Vantage and Twelve Data fall back to a built-in demo key.
+        return "demo" if name in ("twelvedata", "alphavantage") else "missing"
+    return "set"
+
+
+def _cmd_doctor(args) -> int:
+    """Probe every provider with a real request and report what works."""
+    from .models import MarketDataError as _MDE
+
+    print(f"{'PROVIDER':<14}{'KEY':<10}{'STATUS':<10}DETAIL")
+    print("-" * 78)
+
+    working = 0
+    for name in ("twelvedata", "tiingo", "alphavantage", "stooq"):
+        client = _PROVIDERS[name]()
+        symbol = _PROBE_SYMBOLS[name]
+        key = _key_state(name)
+        start = date.today() - timedelta(days=10)
+        try:
+            bars = client.daily(symbol, start=start)
+        except _MDE as exc:
+            reason = str(exc).splitlines()[0]
+            status = "SKIPPED" if key == "missing" else "FAILED"
+            print(f"{name:<14}{key:<10}{status:<10}{reason[:44]}")
+            continue
+        except Exception as exc:  # noqa: BLE001 - a probe must never crash
+            print(f"{name:<14}{key:<10}{'ERROR':<10}{type(exc).__name__}: {exc}"[:78])
+            continue
+
+        if not bars:
+            print(f"{name:<14}{key:<10}{'EMPTY':<10}responded but returned no bars")
+            continue
+
+        working += 1
+        last = bars[-1]
+        print(
+            f"{name:<14}{key:<10}{'OK':<10}"
+            f"{symbol} {last.date} close {last.close:,.2f} ({len(bars)} bars)"
+        )
+
+    print("-" * 78)
+    print(f"{working} de 4 proveedores sirviendo datos.")
+
+    if _key_state("tiingo") == "missing":
+        print(
+            "\nTiingo no está verificado porque falta su clave. Es el único\n"
+            "proveedor con precios ajustados por splits y dividendos.\n"
+            "  1. Consigue una clave gratuita en https://www.tiingo.com\n"
+            "  2. export TIINGO_API_KEY=tu_clave\n"
+            "  3. Vuelve a ejecutar: python -m portfolio_radar doctor"
+        )
+
+    # Zero working providers is the only genuinely broken state.
+    return 0 if working else 1
+
+
 def _cmd_cache(args) -> int:
     cache = BarCache()
     if args.clear:
@@ -223,6 +302,11 @@ def main(argv: list[str] | None = None) -> int:
         "--verbose", action="store_true", help="print every bar, not just the latest"
     )
     p_quote.set_defaults(func=_cmd_quote)
+
+    p_doctor = subparsers.add_parser(
+        "doctor", help="probe every provider and report which ones work"
+    )
+    p_doctor.set_defaults(func=_cmd_doctor)
 
     p_cache = subparsers.add_parser("cache", help="inspect or clear the cache")
     p_cache.add_argument("--clear", action="store_true", help="delete all entries")

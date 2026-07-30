@@ -1,21 +1,32 @@
 """Offline unit tests for the Stooq client internals.
 
-These do not touch the network. They verify the two pieces that must be exactly
+These do not touch the network. They verify the pieces that must be exactly
 right for the real-data integration to work: the proof-of-work solver (must
-match the browser's SHA-256 check) and the daily-CSV parser (must handle
-Stooq's real end-of-day CSV layout).
+match the browser's SHA-256 check), the daily-CSV parser (must handle Stooq's
+real end-of-day CSV layout), and transport-failure handling (must degrade the
+provider rather than escape into the caller's fallback chain).
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
+import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
 
+import requests
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Keep the cache out of ~/.cache during tests; see tests/__init__.py.
+if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
+    os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
+
+
+from portfolio_radar import MarketData, ProviderUnavailable  # noqa: E402
 from portfolio_radar.stooq import Bar, StooqClient, _solve_proof_of_work  # noqa: E402
 
 # A representative slice of Stooq's real daily CSV format for aapl.us.
@@ -74,6 +85,57 @@ class DailyCsvParsingTest(unittest.TestCase):
         )
         bar = next(iter(StooqClient._parse_daily_csv(csv_text, "x.us")))
         self.assertIsNone(bar.volume)
+
+
+class TransportFailureTest(unittest.TestCase):
+    """A network failure must degrade the provider, not escape the chain.
+
+    Stooq once let requests' exceptions propagate raw, so a refused connection
+    crashed MarketData.daily instead of falling through to the next provider.
+    """
+
+    class _ExplodingSession:
+        def __init__(self, exc):
+            self.exc = exc
+            self.headers = {}
+
+        def get(self, *args, **kwargs):
+            raise self.exc
+
+        def post(self, *args, **kwargs):
+            raise self.exc
+
+    def _client(self, exc):
+        return StooqClient(session=self._ExplodingSession(exc))
+
+    def test_connection_error_is_provider_unavailable(self) -> None:
+        client = self._client(requests.ConnectionError("refused"))
+        with self.assertRaises(ProviderUnavailable):
+            client.daily("aapl.us")
+
+    def test_timeout_is_provider_unavailable(self) -> None:
+        client = self._client(requests.Timeout("too slow"))
+        with self.assertRaises(ProviderUnavailable):
+            client.daily("aapl.us")
+
+    def test_chain_falls_through_a_stooq_outage(self) -> None:
+        """The end-to-end property the raw exception used to break."""
+        bars = [Bar(date=date(2024, 1, 2), open=1, high=2, low=0.5,
+                    close=1.5, volume=10)]
+
+        class _Working:
+            name = "working"
+
+            def daily(self, symbol, start=None, end=None):
+                return bars
+
+        broken = StooqClient(session=self._ExplodingSession(
+            requests.ConnectionError("refused")
+        ))
+        market = MarketData([broken, _Working()], use_cache=False)
+        result, provider = market.daily("AAPL")
+        self.assertEqual(provider, "working")
+        self.assertEqual(result, bars)
 
 
 if __name__ == "__main__":
