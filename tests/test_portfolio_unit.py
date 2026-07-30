@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Keep the cache out of ~/.cache during tests; see tests/__init__.py.
+if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
+    os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
+
+
 from portfolio_radar import (  # noqa: E402
     Bar,
     MarketData,
@@ -17,8 +23,6 @@ from portfolio_radar import (  # noqa: E402
     PortfolioError,
     Position,
 )
-from portfolio_radar.models import MarketDataError  # noqa: E402
-
 
 def bar(day: int, close: float) -> Bar:
     return Bar(

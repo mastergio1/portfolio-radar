@@ -1,0 +1,25 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Packaging / tooling
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Your own holdings are personal — keep them out of version control.
+# The tracked example lives at holdings.example.csv.
+holdings.csv
+holdings.json
+
+# OS noise
+.DS_Store

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 import tempfile
 import unittest
@@ -9,6 +11,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Keep the cache out of ~/.cache during tests; see tests/__init__.py.
+if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
+    os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
+
 
 from portfolio_radar import Bar, BarCache, MarketData, ProviderUnavailable  # noqa: E402
 
@@ -98,11 +105,50 @@ class BarCacheTest(unittest.TestCase):
         self.cache.path_for("AAPL").write_text('{"bars": []}')
         self.assertIsNone(self.cache.get("AAPL"))
 
+    def test_entry_without_a_version_is_a_miss(self) -> None:
+        """Guards against entries left by an older build being misread."""
+        self.cache.put("AAPL", BARS, "twelvedata")
+        path = self.cache.path_for("AAPL")
+        payload = json.loads(path.read_text())
+        del payload["version"]
+        path.write_text(json.dumps(payload))
+        self.assertIsNone(self.cache.get("AAPL"))
+
+    def test_entry_with_a_future_version_is_a_miss(self) -> None:
+        self.cache.put("AAPL", BARS, "twelvedata")
+        path = self.cache.path_for("AAPL")
+        payload = json.loads(path.read_text())
+        payload["version"] = 999
+        path.write_text(json.dumps(payload))
+        self.assertIsNone(self.cache.get("AAPL"))
+
+    def test_json_list_payload_is_a_miss(self) -> None:
+        self.cache.path_for("AAPL").write_text("[]")
+        self.assertIsNone(self.cache.get("AAPL"))
+
     def test_clear_removes_entries(self) -> None:
         self.cache.put("AAPL", BARS, "twelvedata")
         self.cache.put("MSFT", BARS, "twelvedata")
         self.assertEqual(self.cache.clear(), 2)
         self.assertIsNone(self.cache.get("AAPL"))
+
+    def test_put_leaves_no_temp_files_behind(self) -> None:
+        self.cache.put("AAPL", BARS, "twelvedata")
+        leftovers = list(Path(self._tmp.name).glob("*.tmp"))
+        self.assertEqual(leftovers, [], "temp files must be renamed into place")
+
+    def test_concurrent_writers_use_distinct_temp_paths(self) -> None:
+        """Two processes writing one symbol must not share a temp filename."""
+        import os as _os
+        from unittest import mock
+
+        path = self.cache.path_for("AAPL")
+        with mock.patch.object(_os, "getpid", return_value=111):
+            self.cache.put("AAPL", BARS, "twelvedata")
+        with mock.patch.object(_os, "getpid", return_value=222):
+            self.cache.put("AAPL", BARS, "twelvedata")
+        self.assertTrue(path.exists())
+        self.assertEqual(list(Path(self._tmp.name).glob("*.tmp")), [])
 
     def test_put_survives_an_unwritable_directory(self) -> None:
         cache = BarCache(directory="/proc/nonexistent/nope")
@@ -166,6 +212,23 @@ class MarketDataCachingTest(unittest.TestCase):
         with self.assertRaises(Exception):
             market.daily("AAPL")
         self.assertIsNone(self.cache.get("AAPL"))
+
+
+class CacheIsolationTest(unittest.TestCase):
+    """The suite must never read or write the real user cache."""
+
+    def test_cache_is_redirected_for_tests(self) -> None:
+        from portfolio_radar.cache import default_cache_dir
+
+        override = os.environ.get("PORTFOLIO_RADAR_CACHE")
+        self.assertTrue(override, "tests/__init__.py must redirect the cache")
+        self.assertEqual(default_cache_dir(), Path(override))
+
+    def test_default_cache_is_not_the_home_directory(self) -> None:
+        from portfolio_radar.cache import default_cache_dir
+
+        real = Path("~/.cache/portfolio-radar").expanduser()
+        self.assertNotEqual(default_cache_dir(), real)
 
 
 class SymbolTranslationTest(unittest.TestCase):

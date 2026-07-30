@@ -1,8 +1,9 @@
 """Integration test against live market data.
 
 This test is *not* mocked: it pulls real end-of-day OHLCV through
-:class:`MarketData`, which tries Stooq first and falls back to Alpha Vantage
-when Stooq is unreachable from the current network.
+:class:`MarketData`, walking the provider chain until one serves the request.
+Caching is disabled throughout, so it can never be satisfied by data a
+previous run left on disk.
 
 Run it directly::
 
@@ -12,20 +13,26 @@ or via unittest::
 
     python -m unittest tests.test_real_data -v
 
-Symbols default to those served by Alpha Vantage's ``demo`` key so the test
-works with no credentials. Set ``ALPHAVANTAGE_API_KEY`` (free) and
+Symbols default to ones the providers' built-in ``demo`` keys cover, so the
+test works with no credentials. Set ``TWELVEDATA_API_KEY`` (free) and
 ``RADAR_TEST_SYMBOLS`` to exercise any other tickers.
 """
 
 from __future__ import annotations
 
 import os
+import tempfile
 import sys
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Keep the cache out of ~/.cache during tests; see tests/__init__.py.
+if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
+    os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
+
 
 from portfolio_radar import Bar, MarketData  # noqa: E402
 

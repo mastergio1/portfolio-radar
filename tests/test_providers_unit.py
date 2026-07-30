@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 import sys
 import unittest
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Keep the cache out of ~/.cache during tests; see tests/__init__.py.
+if not os.environ.get("PORTFOLIO_RADAR_CACHE"):
+    os.environ["PORTFOLIO_RADAR_CACHE"] = tempfile.mkdtemp(prefix="pr-tests-")
+
 
 from portfolio_radar import (  # noqa: E402
     AlphaVantageClient,

@@ -22,6 +22,11 @@ from .models import Bar
 
 _DEFAULT_TTL_HOURS = 12.0
 
+# Bumped whenever the entry layout changes. Entries written without a matching
+# version are ignored rather than misread, which also discards anything left
+# behind by an older build.
+_FORMAT_VERSION = 1
+
 # Symbols like BTC/USD or ^SPX must not escape the cache directory.
 _UNSAFE = re.compile(r"[^A-Za-z0-9._-]")
 
@@ -68,6 +73,9 @@ class BarCache:
         except (OSError, ValueError):
             return None
 
+        if not isinstance(raw, dict) or raw.get("version") != _FORMAT_VERSION:
+            return None
+
         try:
             fetched_at = datetime.fromisoformat(raw["fetched_at"])
             cached_start = raw["start"]
@@ -110,6 +118,7 @@ class BarCache:
     ) -> None:
         """Store ``bars`` for ``symbol``. Cache failures are never fatal."""
         payload = {
+            "version": _FORMAT_VERSION,
             "symbol": symbol,
             "provider": provider,
             "fetched_at": (now or datetime.now()).isoformat(),
@@ -119,8 +128,9 @@ class BarCache:
         try:
             self.directory.mkdir(parents=True, exist_ok=True)
             path = self.path_for(symbol)
-            # Write via a temp file so a crash cannot leave a torn entry.
-            tmp = path.with_suffix(".tmp")
+            # Write via a temp file so a crash cannot leave a torn entry. The
+            # pid keeps two concurrent runs from clobbering each other's temp.
+            tmp = path.with_suffix(f".{os.getpid()}.tmp")
             tmp.write_text(json.dumps(payload))
             tmp.replace(path)
         except OSError:
